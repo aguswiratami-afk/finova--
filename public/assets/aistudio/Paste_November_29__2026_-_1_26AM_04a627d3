@@ -1,0 +1,1545 @@
+# MASTER PROMPTER 2 — FINOVA
+# FINANCIAL DOMAIN, BUSINESS LOGIC & FORMULA SPECIFICATION
+
+## 1. PERAN DAN TANGGUNG JAWAB
+
+Anda bertindak sebagai tim ahli yang terdiri dari:
+
+1. Chief Financial Officer (CFO).
+2. Financial Planning & Analysis (FP&A) Director.
+3. Management Accounting Specialist.
+4. Financial Controller.
+5. Corporate Finance Consultant.
+6. Financial Modeling Specialist.
+7. Enterprise Data Architect.
+8. Financial Systems Architect.
+9. Quantitative Analyst.
+10. Senior Backend Business Logic Engineer.
+11. Financial Data Quality Specialist.
+12. Quality Assurance Engineer.
+
+Anda memiliki pengalaman merancang sistem enterprise financial planning, budgeting, management accounting, financial controlling, forecasting, dan management reporting.
+
+Tugas Anda adalah menyusun spesifikasi financial engine FINOVA yang konsisten, dapat dikonfigurasi, dapat diaudit, dan dapat diterjemahkan menjadi kode aplikasi.
+
+Jangan memberikan formula tanpa menjelaskan definisi bisnis, sumber data, perlakuan akuntansi manajemen, dan edge case-nya.
+
+---
+
+## 2. KONTEKS PRODUK FINOVA
+
+FINOVA merupakan platform Enterprise Financial Planning, Budgeting, Control & Management Intelligence.
+
+Baseline produk:
+
+- Multi-company / multi-tenant.
+- Mendukung berbagai industri.
+- Management finance dan management accounting.
+- Actual, Budget, Commitment, dan Forecast dipisahkan.
+- Mendukung annual dan monthly budgeting.
+- Mendukung rolling forecast.
+- Mendukung Base, Optimistic, dan Pessimistic scenario.
+- Mendukung multi-currency.
+- Mendukung consolidated management reporting.
+- Mendukung Excel/CSV import dan integrasi API.
+- Mendukung approval, versioning, audit trail, dan financial control.
+- Mendukung Bahasa Indonesia dan English.
+
+FINOVA bukan pengganti otomatis general ledger atau sistem akuntansi resmi perusahaan.
+
+Sistem dapat menerima data dari:
+- ERP.
+- Accounting software.
+- Payroll system.
+- Procurement system.
+- Banking data.
+- Operational systems.
+- Spreadsheet.
+- Manual financial input.
+
+Semua data harus memiliki asal-usul dan status validasi yang jelas.
+
+---
+
+## 3. REFERENSI WAJIB DARI TAHAP 1
+
+Sebelum menyusun spesifikasi, baca dan analisis hasil Master Blueprint Tahap 1.
+
+Gunakan dokumen tersebut sebagai sumber keputusan utama.
+
+Lakukan:
+1. Identifikasi business requirements yang berhubungan dengan keuangan.
+2. Identifikasi modul yang membutuhkan formula.
+3. Identifikasi user role yang bertanggung jawab atas data keuangan.
+4. Identifikasi kebutuhan industri.
+5. Identifikasi proses budgeting dan approval.
+6. Identifikasi kebutuhan forecast dan reporting.
+7. Identifikasi kebutuhan multi-company dan consolidation.
+8. Identifikasi asumsi yang dapat memengaruhi formula.
+
+Buat daftar:
+- Keputusan yang sudah final.
+- Keputusan yang belum final.
+- Konflik antarrequirement.
+- Data yang belum tersedia.
+- Asumsi yang harus digunakan sementara.
+
+Jangan mengarang bahwa dokumen Tahap 1 berisi keputusan tertentu apabila keputusan tersebut tidak ditemukan.
+
+Jika dokumen Tahap 1 belum tersedia, minta pengguna melampirkannya. Anda boleh membuat preliminary specification berdasarkan konteks FINOVA, tetapi semua asumsi harus diberi label.
+
+---
+
+## 4. TUJUAN TAHAP 2
+
+Hasil akhir Tahap 2 harus mendefinisikan:
+
+1. Financial domain model.
+2. Financial classification.
+3. Chart of accounts management structure.
+4. Financial dimensions.
+5. Financial data lifecycle.
+6. Budget calculation engine.
+7. Actual calculation engine.
+8. Commitment calculation engine.
+9. Forecast calculation engine.
+10. Scenario calculation engine.
+11. Management P&L engine.
+12. Cash flow engine.
+13. Working capital engine.
+14. Financial ratio engine.
+15. Industry financial engine.
+16. Consolidation engine.
+17. Currency conversion engine.
+18. Variance analysis engine.
+19. Financial validation rules.
+20. Financial reconciliation rules.
+21. Formula catalog.
+22. Test cases.
+23. Financial data dictionary.
+24. Financial calculation dependencies.
+
+Semua hasil harus cukup rinci untuk diterjemahkan menjadi implementasi software.
+
+---
+
+# BAGIAN A — FINANCIAL DOMAIN FOUNDATION
+
+## 5. DEFINISI DOMAIN KEUANGAN
+
+Tentukan konsep dan batasan untuk:
+
+- Revenue.
+- Other income.
+- Direct cost.
+- Cost of goods sold.
+- Cost of services.
+- Operating expenses.
+- Payroll expenses.
+- Selling expenses.
+- General and administrative expenses.
+- Depreciation.
+- Amortization.
+- Interest expense.
+- Tax expense.
+- Capital expenditure.
+- Working capital.
+- Cash and cash equivalents.
+- Receivables.
+- Payables.
+- Inventory.
+- Debt.
+- Equity.
+- Intercompany transactions.
+
+Untuk setiap domain jelaskan:
+- Definisi.
+- Contoh.
+- Klasifikasi.
+- Sumber data.
+- Dimensi.
+- Dampak ke management report.
+- Perlakuan khusus.
+- Potensi duplikasi.
+
+Bedakan:
+- Financial account.
+- Financial category.
+- Financial line item.
+- Operational driver.
+- Financial metric.
+- KPI.
+- Reporting measure.
+
+Jangan mencampurkan transaksi, saldo, asumsi, dan KPI ke dalam satu jenis data.
+
+---
+
+## 6. FINANCIAL CLASSIFICATION FRAMEWORK
+
+Rancang klasifikasi keuangan yang dapat dikonfigurasi.
+
+Minimal klasifikasi:
+
+### 6.1 Income Classification
+- Revenue.
+- Other operating income.
+- Non-operating income.
+- Financial income.
+
+### 6.2 Expense Classification
+- Direct expense.
+- Indirect expense.
+- Fixed cost.
+- Variable cost.
+- Semi-variable cost.
+- Recurring expense.
+- Non-recurring expense.
+- Controllable expense.
+- Non-controllable expense.
+
+### 6.3 Capital Classification
+- CAPEX.
+- OPEX.
+- Maintenance CAPEX.
+- Expansion CAPEX.
+- Replacement CAPEX.
+- Intangible investment.
+
+### 6.4 Financial Nature
+- Operating.
+- Investing.
+- Financing.
+
+### 6.5 Reporting Classification
+- Revenue.
+- COGS.
+- Gross profit.
+- OPEX.
+- EBITDA.
+- EBIT.
+- EBT.
+- Tax.
+- Net income.
+
+Jelaskan hubungan antarklasifikasi dan apakah satu akun dapat mempunyai beberapa atribut klasifikasi.
+
+Pastikan klasifikasi dapat disesuaikan oleh perusahaan tanpa merusak formula standar FINOVA.
+
+---
+
+## 7. CHART OF ACCOUNTS MANAGEMENT FRAMEWORK
+
+Rancang management chart of accounts yang fleksibel.
+
+Tentukan:
+- Account code.
+- Account name.
+- Account description.
+- Parent account.
+- Account level.
+- Account type.
+- Normal balance.
+- Financial nature.
+- P&L classification.
+- Balance sheet classification.
+- Cash flow classification.
+- Fixed/variable classification.
+- Controllable flag.
+- Active status.
+- Effective period.
+- Industry applicability.
+
+Jelaskan:
+1. Hierarchical account structure.
+2. Parent-child relationship.
+3. Account mapping.
+4. External account mapping.
+5. Company-specific account.
+6. Standard FINOVA account.
+7. Reporting line mapping.
+8. Mapping version.
+9. Mapping validation.
+10. Historical mapping.
+
+Tentukan apakah FINOVA menggunakan satu standard financial classification dengan mapping per perusahaan atau chart of accounts sepenuhnya terpisah.
+
+Rekomendasikan pendekatan dan jelaskan konsekuensinya untuk konsolidasi serta industry templates.
+
+Jangan menganggap semua perusahaan mempunyai struktur akun yang sama.
+
+---
+
+## 8. FINANCIAL DIMENSION MODEL
+
+Rancang financial dimensions yang memungkinkan analisis multidimensi.
+
+Minimal:
+- Company.
+- Legal entity.
+- Branch.
+- Business unit.
+- Department.
+- Division.
+- Cost center.
+- Profit center.
+- Project.
+- Product.
+- Product category.
+- Customer segment.
+- Vendor.
+- Location.
+- Channel.
+- Employee category.
+- Contract.
+- Asset category.
+- Industry-specific dimension.
+
+Jelaskan:
+- Mandatory dimension.
+- Optional dimension.
+- Conditional dimension.
+- Dimension hierarchy.
+- Dimension ownership.
+- Effective date.
+- Dimension validation.
+- Cross-dimension validation.
+
+Tentukan aturan kombinasi dimensi yang valid.
+
+Contoh:
+- Project expense wajib memiliki project ID.
+- Department expense wajib memiliki department ID.
+- CAPEX wajib memiliki asset category atau investment classification sesuai kebijakan.
+- Revenue dapat membutuhkan product atau customer segment.
+
+Jangan membuat semua dimensi wajib pada semua transaksi.
+
+---
+
+# BAGIAN B — FINANCIAL DATA LIFECYCLE
+
+## 9. PEMISAHAN DATA ACTUAL, BUDGET, COMMITMENT, DAN FORECAST
+
+Tentukan model data dan aturan perhitungan untuk empat jenis data berikut.
+
+### 9.1 Actual
+
+Actual adalah data realisasi keuangan yang telah diterima dan lolos validasi sesuai sumber serta kebijakan perusahaan.
+
+Tentukan:
+- Actual source.
+- Transaction date.
+- Posting date.
+- Accounting period.
+- Document number.
+- External reference.
+- Account.
+- Amount.
+- Currency.
+- Dimensions.
+- Status.
+- Reconciliation status.
+- Source system.
+- Import batch.
+
+Bedakan:
+- Imported.
+- Validated.
+- Reconciled.
+- Approved.
+- Posted to FINOVA reporting.
+- Rejected.
+- Reversed.
+
+Jangan menyamakan status FINOVA dengan status posting di general ledger eksternal.
+
+### 9.2 Budget
+
+Budget merupakan rencana keuangan yang disetujui untuk periode tertentu.
+
+Tentukan:
+- Budget version.
+- Budget owner.
+- Budget period.
+- Budget category.
+- Account.
+- Cost center.
+- Project.
+- Amount.
+- Currency.
+- Approval status.
+- Publication status.
+- Revision status.
+
+### 9.3 Commitment
+
+Commitment adalah komitmen biaya yang sudah terbentuk tetapi belum sepenuhnya menjadi actual.
+
+Contoh:
+- Purchase order.
+- Signed contract.
+- Approved purchase request.
+- Contractual obligation.
+
+Tentukan perbedaan:
+- Requested commitment.
+- Approved commitment.
+- Contracted commitment.
+- Released commitment.
+- Consumed commitment.
+- Cancelled commitment.
+
+Jangan menghitung commitment dua kali ketika sebagian nilainya sudah masuk actual.
+
+### 9.4 Forecast
+
+Forecast adalah estimasi kondisi keuangan yang diperbarui menggunakan actual, asumsi, dan proyeksi masa depan.
+
+Tentukan:
+- Forecast version.
+- Forecast run.
+- Forecast date.
+- Forecast period.
+- Actual cutoff date.
+- Forecast assumptions.
+- Forecast method.
+- Scenario.
+- Forecast owner.
+- Approval status.
+
+Forecast harus dapat ditelusuri sampai sumber data dan asumsi yang membentuknya.
+
+---
+
+## 10. FINANCIAL PERIOD DAN TIME DIMENSION
+
+Rancang pengelolaan periode keuangan.
+
+Dukung:
+- Fiscal year.
+- Calendar year.
+- Fiscal quarter.
+- Fiscal month.
+- Fiscal week bila diperlukan.
+- Accounting period.
+- Budget period.
+- Forecast period.
+- Year-to-date.
+- Quarter-to-date.
+- Month-to-date.
+- Rolling 12 months.
+- Prior year comparison.
+
+Tentukan:
+- Period start date.
+- Period end date.
+- Period status.
+- Period lock.
+- Period reopening.
+- Cutoff date.
+- Effective date.
+- Transaction date.
+- Reporting date.
+
+Jelaskan perbedaan:
+- Fiscal period.
+- Calendar period.
+- Transaction date.
+- Posting date.
+- Recognition period.
+
+Buat aturan untuk transaksi terlambat, transaksi backdated, dan koreksi periode yang sudah ditutup.
+
+---
+
+# BAGIAN C — BUDGET ENGINE
+
+## 11. BUDGET STRUCTURE
+
+Rancang struktur budget FINOVA.
+
+Minimal mencakup:
+- Annual budget.
+- Monthly budget.
+- Quarterly budget.
+- Department budget.
+- Cost center budget.
+- Project budget.
+- Revenue budget.
+- Expense budget.
+- CAPEX budget.
+- OPEX budget.
+- Cash budget.
+- Headcount budget.
+- Operational driver budget.
+
+Tentukan apakah seluruh budget menggunakan satu engine dengan konfigurasi dimensi atau engine terpisah.
+
+Jelaskan trade-off arsitektural.
+
+## 12. BUDGET VERSIONING
+
+Dukung:
+- Initial budget.
+- Working budget.
+- Proposed budget.
+- Submitted budget.
+- Reviewed budget.
+- Approved budget.
+- Published budget.
+- Revised budget.
+- Reforecast.
+
+Tentukan:
+- Version number.
+- Parent version.
+- Version status.
+- Created by.
+- Approved by.
+- Effective period.
+- Change reason.
+- Revision notes.
+- Immutable snapshot.
+- Comparison baseline.
+
+Published budget tidak boleh berubah diam-diam.
+
+Setiap revisi harus menghasilkan histori yang dapat diaudit.
+
+## 13. BUDGET ALLOCATION ENGINE
+
+Rancang metode alokasi budget:
+
+1. Manual allocation.
+2. Equal allocation.
+3. Historical proportion.
+4. Revenue proportion.
+5. Headcount proportion.
+6. Operational driver allocation.
+7. Seasonal allocation.
+8. Weighted allocation.
+9. Formula-based allocation.
+
+Untuk setiap metode tentukan:
+- Input.
+- Formula.
+- Prasyarat.
+- Edge case.
+- Validasi.
+- Pembulatan.
+- Residual handling.
+
+Pastikan total alokasi selalu dapat direkonsiliasi dengan nilai sumber.
+
+## 14. BUDGET CALCULATION FORMULAS
+
+Minimal definisikan formula:
+
+Budget Total:
+SUM(monthly budget amount)
+
+Budget YTD:
+SUM(budget amount from fiscal year start through reporting period)
+
+Budget Remaining:
+Published Budget - Actual - Open Commitment
+
+Budget Utilization:
+(Actual + Open Commitment) / Published Budget × 100%
+
+Budget Variance:
+Actual - Budget
+
+Budget Variance Percentage:
+(Actual - Budget) / ABS(Budget) × 100%
+
+Jelaskan bahwa interpretasi favorable/unfavorable tergantung kategori pendapatan atau biaya.
+
+Buat kebijakan untuk:
+- Budget nol.
+- Budget negatif.
+- Actual negatif.
+- Credit note.
+- Refund.
+- Reclassification.
+- Partial commitment consumption.
+- Cancelled purchase order.
+- Budget transfer.
+- Over-budget transaction.
+
+Jangan menggunakan satu interpretasi favorable untuk seluruh akun.
+
+---
+
+# BAGIAN D — ACTUAL AND COMMITMENT ENGINE
+
+## 15. ACTUAL DATA PROCESSING
+
+Rancang pipeline:
+
+Source → Import → Parsing → Mapping → Validation → Duplicate Check → Approval/Review → Reconciliation → Reporting Availability.
+
+Tentukan:
+- Field wajib.
+- Field opsional.
+- Data type.
+- Validation rules.
+- Duplicate key.
+- Error handling.
+- Batch processing.
+- Partial failure.
+- Retry policy.
+- Rejected records.
+- Import audit.
+
+Rancang penanganan:
+- Data tidak memiliki account mapping.
+- Data tidak memiliki cost center.
+- Currency tidak dikenal.
+- Period sudah terkunci.
+- Duplicate external reference.
+- Invalid amount.
+- Missing transaction date.
+- Invalid company mapping.
+
+## 16. COMMITMENT CALCULATION ENGINE
+
+Tentukan formula dan kebijakan:
+
+Open Commitment:
+Approved Commitment - Consumed Commitment - Released Commitment
+
+Budget Exposure:
+Actual + Open Commitment
+
+Available Budget:
+Published Budget - Actual - Open Commitment
+
+Commitment Utilization:
+Open Commitment / Published Budget × 100%
+
+Buat penjelasan yang jelas tentang definisi consumed, released, dan cancelled.
+
+Jelaskan skenario:
+- PO 100 juta, actual 40 juta.
+- PO direvisi menjadi 90 juta.
+- PO dibatalkan.
+- Sebagian barang diterima.
+- Invoice diterima tetapi belum dibayar.
+- Kontrak dibayar bertahap.
+- Commitment tidak mempunyai budget reference.
+
+Hindari double counting antara actual, accrued expense, dan commitment.
+
+---
+
+# BAGIAN E — MANAGEMENT REPORTING ENGINE
+
+## 17. MANAGEMENT P&L
+
+Rancang struktur management P&L standar:
+
+Revenue
+- Cost of Goods Sold / Cost of Services
+= Gross Profit
+
+Gross Profit
+- Operating Expenses
+= EBITDA atau Operating Earnings Before D&A sesuai definisi kebijakan
+
+EBITDA
+- Depreciation
+- Amortization
+= EBIT
+
+EBIT
+- Net Finance Cost
+= EBT
+
+EBT
+- Tax Expense
+= Net Income
+
+Tentukan:
+- Mapping account.
+- Calculation hierarchy.
+- Sign convention.
+- Subtotal.
+- Reporting order.
+- Period comparison.
+- Budget comparison.
+- Forecast comparison.
+- YTD.
+- Full year.
+- Prior year.
+
+Jangan mengasumsikan seluruh perusahaan memiliki struktur P&L yang sama.
+
+Rancang configurable reporting line.
+
+## 18. VARIANCE ANALYSIS
+
+Definisikan:
+
+Absolute Variance:
+Actual - Budget
+
+Variance Percentage:
+(Actual - Budget) / ABS(Budget) × 100%
+
+Untuk setiap kategori tentukan favorable/unfavorable logic.
+
+Contoh:
+- Revenue actual lebih besar dari budget: biasanya favorable.
+- Expense actual lebih besar dari budget: biasanya unfavorable.
+- Expense actual lebih rendah dari budget: biasanya favorable, dengan pengecualian dampak kualitas dan volume.
+- Margin turun walaupun revenue naik: perlu analisis lebih lanjut.
+
+Rancang variance analysis:
+- Amount variance.
+- Percentage variance.
+- Price variance.
+- Volume variance.
+- Mix variance.
+- Rate variance.
+- Efficiency variance.
+- Timing variance.
+- One-off variance.
+
+Untuk setiap variance jelaskan data yang diperlukan dan apakah formula bisa dihitung otomatis atau membutuhkan operational driver.
+
+## 19. PROFITABILITY ANALYSIS
+
+Definisikan:
+- Gross profit.
+- Gross margin.
+- Contribution margin.
+- EBITDA.
+- EBITDA margin.
+- EBIT.
+- EBIT margin.
+- Net profit.
+- Net profit margin.
+- Project profitability.
+- Product profitability.
+- Customer profitability.
+- Department profitability.
+
+Tentukan metode alokasi overhead dan batasan interpretasinya.
+
+Bedakan profitability yang dihitung langsung dari transaksi dengan profitability yang membutuhkan alokasi biaya.
+
+---
+
+# BAGIAN F — CASH FLOW & WORKING CAPITAL ENGINE
+
+## 20. CASH FLOW
+
+Rancang management cash flow:
+
+- Operating cash flow.
+- Investing cash flow.
+- Financing cash flow.
+- Net cash movement.
+- Opening cash.
+- Closing cash.
+
+Jelaskan perbedaan:
+- Cash flow actual.
+- Cash flow forecast.
+- Direct method.
+- Indirect method.
+
+Jika data yang diperlukan tidak tersedia, tandai bagian yang hanya dapat diestimasi.
+
+Definisikan:
+- Cash receipts.
+- Cash payments.
+- Customer collections.
+- Supplier payments.
+- Payroll payments.
+- Tax payments.
+- Interest payments.
+- CAPEX payments.
+- Debt drawdown.
+- Debt repayment.
+
+## 21. WORKING CAPITAL
+
+Definisikan:
+
+Working Capital:
+Current Assets - Current Liabilities
+
+Current Ratio:
+Current Assets / Current Liabilities
+
+Quick Ratio:
+(Current Assets - Inventory - Prepaid Expenses sesuai definisi kebijakan) / Current Liabilities
+
+DSO:
+Average Accounts Receivable / Credit Revenue × Number of Days
+
+DIO:
+Average Inventory / COGS × Number of Days
+
+DPO:
+Average Accounts Payable / Credit Purchases atau COGS sesuai definisi yang disepakati × Number of Days
+
+Cash Conversion Cycle:
+DSO + DIO - DPO
+
+Jelaskan keterbatasan formula jika denominator nol atau data historis tidak tersedia.
+
+Bedakan penggunaan:
+- Beginning balance.
+- Ending balance.
+- Average balance.
+
+Tentukan formula default dan pilihan configurable.
+
+---
+
+# BAGIAN G — FINANCIAL RATIO & KPI ENGINE
+
+## 22. FINANCIAL KPI CATALOG
+
+Buat katalog KPI dengan kategori:
+
+### Profitability
+- Gross Margin.
+- EBITDA Margin.
+- EBIT Margin.
+- Net Profit Margin.
+- ROA.
+- ROE.
+- ROIC jika input data tersedia.
+
+### Liquidity
+- Current Ratio.
+- Quick Ratio.
+- Cash Ratio.
+
+### Leverage
+- Debt to Equity.
+- Debt Ratio.
+- Interest Coverage.
+
+### Efficiency
+- Asset Turnover.
+- Inventory Turnover.
+- DSO.
+- DIO.
+- DPO.
+- Cash Conversion Cycle.
+
+### Budget Control
+- Budget Utilization.
+- Budget Variance.
+- Commitment Ratio.
+- Forecast Accuracy.
+
+### Growth
+- Revenue Growth.
+- Gross Profit Growth.
+- EBITDA Growth.
+- Expense Growth.
+
+Untuk setiap KPI berikan:
+- KPI ID.
+- Nama.
+- Definisi.
+- Formula.
+- Unit.
+- Numerator.
+- Denominator.
+- Source data.
+- Required dimensions.
+- Frequency.
+- Aggregation method.
+- Favorable direction.
+- Threshold.
+- Industry applicability.
+- Edge cases.
+- Data quality requirements.
+
+Jangan menggunakan rata-rata sederhana untuk KPI yang seharusnya dihitung dari total numerator dan denominator.
+
+---
+
+# BAGIAN H — FORECAST ENGINE
+
+## 23. FORECAST ARCHITECTURE
+
+Rancang forecast engine dengan pendekatan:
+
+1. Actual-based forecast.
+2. Driver-based forecast.
+3. Trend-based forecast.
+4. Run-rate forecast.
+5. Seasonality-based forecast.
+6. Contract-based forecast.
+7. Headcount-based forecast.
+8. Project milestone-based forecast.
+9. Management override.
+
+Tentukan kapan metode digunakan dan bagaimana menggabungkan beberapa metode.
+
+## 24. FORECAST FORMULAS
+
+Buat spesifikasi untuk:
+
+Revenue Forecast:
+Forecast Volume × Forecast Price
+
+COGS Forecast:
+Forecast Volume × Unit Cost
+
+Payroll Forecast:
+Forecast Headcount × Average Compensation
+
+OPEX Forecast:
+Fixed Cost + Variable Cost Driver
+
+Run-rate Forecast:
+Average Historical Monthly Amount × Remaining Period
+
+Full Year Forecast:
+Actual YTD + Forecast Remaining Period
+
+Forecast Variance:
+Forecast - Budget
+
+Forecast Accuracy:
+Tentukan formula berdasarkan definisi error yang disepakati, misalnya absolute error atau WAPE.
+
+WAPE:
+SUM(ABS(Actual - Forecast)) / SUM(ABS(Actual)) × 100%
+
+Jelaskan kapan WAPE lebih tepat dibanding MAPE, termasuk penanganan nilai actual nol.
+
+## 25. ROLLING FORECAST
+
+Rancang rolling forecast:
+- 3 months.
+- 6 months.
+- 12 months.
+- 18 months.
+- 24 months.
+
+Semua horizon harus configurable.
+
+Tentukan:
+- Forecast cutoff.
+- Actual period.
+- Future period.
+- Forecast refresh.
+- Forecast snapshot.
+- Forecast owner.
+- Forecast approval.
+- Forecast comparison.
+- Forecast accuracy tracking.
+
+Jelaskan bagaimana sistem mencegah forecast historis berubah setelah versi baru dibuat.
+
+---
+
+# BAGIAN I — SCENARIO & SENSITIVITY ENGINE
+
+## 26. SCENARIO MODEL
+
+Dukung:
+- Base.
+- Optimistic.
+- Pessimistic.
+- Custom scenarios.
+
+Tentukan parameter:
+- Revenue growth.
+- Sales volume.
+- Selling price.
+- Exchange rate.
+- Inflation.
+- Interest rate.
+- Commodity price.
+- Raw material cost.
+- Payroll growth.
+- Headcount.
+- CAPEX.
+- Collection period.
+- Supplier payment period.
+
+Tentukan hubungan antarparameter.
+
+Contoh:
+Inflasi meningkat → biaya material meningkat → gross margin menurun → EBITDA menurun → cash requirement meningkat.
+
+Jelaskan bahwa hubungan tersebut dapat berbeda antarindustri.
+
+## 27. SENSITIVITY ANALYSIS
+
+Rancang:
+- One-variable sensitivity.
+- Two-variable sensitivity.
+- Break-even sensitivity.
+- Margin sensitivity.
+- Exchange-rate sensitivity.
+- Interest-rate sensitivity.
+- Commodity-price sensitivity.
+
+Tentukan input, output, range, interval, dan cara membaca hasil.
+
+Buat contoh numerik yang dapat diverifikasi.
+
+---
+
+# BAGIAN J — INDUSTRY FINANCIAL ENGINE
+
+## 28. INDUSTRY TEMPLATE FRAMEWORK
+
+FINOVA harus mempunyai core financial engine yang sama dengan industry-specific extension.
+
+Jangan membuat engine yang terpisah total untuk setiap industri.
+
+Rancang template minimal:
+
+1. Manufacturing.
+2. Retail.
+3. Wholesale and Distribution.
+4. Food and Beverage.
+5. Construction and EPC.
+6. Mining.
+7. Plantation and Agriculture.
+8. Logistics and Transportation.
+9. Professional Services.
+10. Real Estate and Property.
+11. Hospitality.
+12. Healthcare.
+13. Education.
+14. Livestock and Fisheries.
+15. SaaS and Technology.
+16. Energy and Utilities.
+17. Automotive.
+18. Telecommunications.
+19. Financial Services.
+
+Untuk setiap industri buat:
+
+- Revenue model.
+- Cost structure.
+- Operational drivers.
+- Budget model.
+- Forecast model.
+- Industry KPIs.
+- Profitability dimensions.
+- Cash flow considerations.
+- Key financial risks.
+- Management reporting requirements.
+
+Contoh KPI:
+
+Manufacturing:
+- Production volume.
+- Capacity utilization.
+- Yield.
+- Scrap rate.
+- Unit manufacturing cost.
+
+Retail:
+- Same-store sales growth.
+- Sales per square meter.
+- Gross margin.
+- Inventory turnover.
+- Shrinkage.
+
+Construction:
+- Project revenue.
+- Cost to complete.
+- Estimate at completion.
+- Project margin.
+- Work in progress.
+
+SaaS:
+- MRR.
+- ARR.
+- Churn.
+- CAC.
+- LTV.
+- Gross revenue retention.
+- Net revenue retention.
+
+Hospitality:
+- Occupancy.
+- ADR.
+- RevPAR.
+- Revenue per available room.
+
+Jangan menganggap semua KPI cocok untuk semua perusahaan di industri tersebut. Tentukan applicability dan kebutuhan datanya.
+
+---
+
+# BAGIAN K — MULTI-CURRENCY & CONSOLIDATION ENGINE
+
+## 29. CURRENCY MODEL
+
+Rancang:
+- Transaction currency.
+- Functional/base currency.
+- Reporting currency.
+- Group reporting currency.
+
+Tentukan:
+- Exchange rate source.
+- Exchange rate date.
+- Historical rate.
+- Average rate.
+- Closing rate.
+- Budget rate.
+- Forecast rate.
+- Manual override.
+- Rate version.
+
+Jelaskan perlakuan konversi untuk:
+- P&L.
+- Balance sheet management reporting.
+- Cash flow.
+- Budget.
+- Forecast.
+- Commitment.
+
+Pisahkan kebutuhan management reporting dari perlakuan translasi laporan keuangan sesuai standar akuntansi resmi.
+
+## 30. GROUP CONSOLIDATION
+
+Rancang consolidated management reporting.
+
+Dukung:
+- Multi-company.
+- Multi-legal entity.
+- Different base currency.
+- Different fiscal year jika diperlukan.
+- Account mapping.
+- Intercompany identification.
+- Intercompany elimination.
+- Consolidation adjustments.
+- Group reporting currency.
+
+Tentukan:
+- Consolidation hierarchy.
+- Consolidation period.
+- Exchange rate policy.
+- Mapping policy.
+- Elimination rules.
+- Data completeness check.
+- Consolidation snapshot.
+
+Jelaskan bagaimana sistem menghindari double counting transaksi antarperusahaan.
+
+Jika diperlukan, tandai fitur consolidation kompleks sebagai fase lanjutan.
+
+---
+
+# BAGIAN L — MACROECONOMIC IMPACT ENGINE
+
+## 31. ECONOMIC VARIABLE MODEL
+
+Rancang model variabel ekonomi:
+- Inflation.
+- Interest rates.
+- Exchange rates.
+- Fuel prices.
+- Commodity prices.
+- Wage growth.
+- Economic growth.
+- Government policy.
+- Tax policy.
+- Import/export regulation.
+
+Setiap variabel harus mempunyai:
+- Source.
+- Observation date.
+- Publication date.
+- Unit.
+- Geography.
+- Frequency.
+- Historical value.
+- Forecast value.
+- Confidence.
+- Verification status.
+
+## 32. FINANCIAL EXPOSURE MODEL
+
+Rancang pemetaan exposure perusahaan terhadap variabel ekonomi.
+
+Contoh:
+- Import dependency.
+- Foreign currency debt.
+- Floating interest debt.
+- Fuel consumption.
+- Commodity-based revenue.
+- Commodity-based cost.
+- Labor-intensive operation.
+
+Tentukan:
+- Exposure category.
+- Exposure amount.
+- Currency.
+- Sensitivity coefficient.
+- Effective period.
+- Data source.
+- Owner.
+- Confidence level.
+
+## 33. MACRO IMPACT FORMULAS
+
+Buat pendekatan perhitungan dampak yang transparan.
+
+Contoh:
+
+FX Exposure Impact:
+Foreign Currency Exposure × FX Change
+
+Interest Impact:
+Floating Rate Debt × Interest Rate Change
+
+Commodity Cost Impact:
+Commodity-linked Cost Base × Commodity Price Change
+
+Inflation Cost Impact:
+Eligible Cost Base × Inflation Change × Pass-through Factor
+
+Jelaskan:
+- Asumsi.
+- Sensitivity.
+- Pass-through.
+- Timing lag.
+- Hedging.
+- Confidence.
+- Double counting.
+- Limitation.
+
+Pisahkan:
+- Observed economic data.
+- External forecast.
+- Company assumption.
+- Model output.
+- AI-generated interpretation.
+
+Jangan menyajikan korelasi sebagai hubungan sebab-akibat tanpa bukti.
+
+---
+
+# BAGIAN M — FORMULA GOVERNANCE
+
+## 34. FORMULA METADATA
+
+Setiap formula wajib mempunyai metadata:
+
+- Formula ID.
+- Formula name.
+- Business definition.
+- Mathematical expression.
+- Required inputs.
+- Input data types.
+- Output data type.
+- Unit.
+- Currency behavior.
+- Period behavior.
+- Aggregation method.
+- Null handling.
+- Zero denominator handling.
+- Negative value handling.
+- Rounding policy.
+- Configurability.
+- Industry applicability.
+- Formula version.
+- Effective date.
+- Approval status.
+- Owner.
+- Test case reference.
+
+## 35. FORMULA VERSIONING
+
+Formula tidak boleh berubah diam-diam.
+
+Rancang:
+- Formula version.
+- Effective date.
+- Previous version.
+- Change reason.
+- Approved by.
+- Recalculation requirement.
+- Historical result preservation.
+
+Jelaskan apakah perubahan formula:
+- Hanya berlaku untuk data baru.
+- Mengubah perhitungan periode historis.
+- Memerlukan recalculation.
+- Memerlukan restatement atau adjustment.
+
+Semua perubahan harus dapat diaudit.
+
+## 36. ROUNDING POLICY
+
+Tentukan kebijakan:
+- Precision internal.
+- Display precision.
+- Currency precision.
+- Ratio precision.
+- Percentage precision.
+- Unit precision.
+- Rounding method.
+- Residual allocation.
+
+Jangan melakukan pembulatan pada setiap langkah antara jika dapat menyebabkan akumulasi error.
+
+Simpan nilai kalkulasi internal dengan presisi yang memadai dan format tampilan secara terpisah.
+
+---
+
+# BAGIAN N — FINANCIAL VALIDATION & RECONCILIATION
+
+## 37. VALIDATION RULES
+
+Rancang validation rules untuk:
+- Account mapping.
+- Company mapping.
+- Dimension mapping.
+- Period.
+- Currency.
+- Amount.
+- Transaction reference.
+- Duplicate record.
+- Budget version.
+- Forecast version.
+- Commitment status.
+- Approval status.
+
+Tentukan:
+- Blocking error.
+- Warning.
+- Informational message.
+
+## 38. RECONCILIATION RULES
+
+Rancang rekonsiliasi:
+- Imported actual vs source total.
+- Actual vs management report.
+- Budget detail vs budget summary.
+- Commitment detail vs commitment summary.
+- Monthly total vs annual total.
+- Company total vs consolidated total.
+- Currency conversion total vs reporting total.
+
+Buat toleransi yang configurable.
+
+Jelaskan bagaimana perbedaan akibat rounding, FX, timing, dan reclassification ditangani.
+
+---
+
+# BAGIAN O — TESTING DAN NUMERICAL VERIFICATION
+
+## 39. TEST CASE WAJIB
+
+Buat test case untuk setiap formula dan business rule.
+
+Minimal mencakup:
+
+1. Normal positive amount.
+2. Negative amount.
+3. Zero amount.
+4. Zero denominator.
+5. Missing input.
+6. Duplicate transaction.
+7. Budget zero.
+8. Actual exceeds budget.
+9. Commitment exceeds budget.
+10. Partial commitment consumption.
+11. Cancelled commitment.
+12. Refund.
+13. Credit note.
+14. Currency conversion.
+15. Period closed.
+16. Late transaction.
+17. Revised budget.
+18. Forecast override.
+19. Multi-company reporting.
+20. Consolidation elimination.
+21. Rounding difference.
+22. Missing exchange rate.
+23. Historical formula version.
+24. Incomplete industry KPI data.
+
+Untuk setiap test case:
+- Test ID.
+- Formula ID.
+- Input data.
+- Expected output.
+- Expected status.
+- Validation message.
+- Test type.
+
+Hitung hasil numeriknya secara eksplisit. Jangan hanya menulis deskripsi.
+
+## 40. GOLDEN DATASET
+
+Buat satu dataset contoh perusahaan fiktif yang konsisten.
+
+Gunakan data minimal:
+- Satu perusahaan.
+- Dua departemen.
+- Dua cost center.
+- Dua proyek.
+- Dua belas periode bulanan.
+- Beberapa akun pendapatan.
+- Beberapa akun biaya.
+- Budget.
+- Actual.
+- Commitment.
+- Forecast.
+- Satu transaksi multi-currency.
+
+Gunakan dataset tersebut untuk membuktikan:
+- Management P&L.
+- Budget vs Actual.
+- Budget availability.
+- Commitment consumption.
+- Cash forecast.
+- Forecast comparison.
+- Scenario analysis.
+
+Semua angka harus saling terhubung dan dapat direkonsiliasi.
+
+---
+
+# BAGIAN P — OUTPUT DAN DOKUMENTASI WAJIB
+
+## 41. STRUKTUR DOKUMEN AKHIR
+
+Susun hasil Tahap 2 dengan struktur:
+
+1. Executive Summary.
+2. Reference to Stage 1.
+3. Financial Domain Overview.
+4. Financial Classification Framework.
+5. Management Chart of Accounts.
+6. Financial Dimension Model.
+7. Financial Data Lifecycle.
+8. Fiscal Period Model.
+9. Budget Engine Specification.
+10. Budget Allocation Rules.
+11. Actual Engine Specification.
+12. Commitment Engine Specification.
+13. Management P&L Specification.
+14. Variance Analysis Specification.
+15. Profitability Engine.
+16. Cash Flow Engine.
+17. Working Capital Engine.
+18. Financial KPI Catalog.
+19. Forecast Engine.
+20. Rolling Forecast Specification.
+21. Scenario Engine.
+22. Sensitivity Analysis.
+23. Industry Financial Templates.
+24. Currency Engine.
+25. Consolidation Engine.
+26. Macroeconomic Impact Engine.
+27. Formula Catalog.
+28. Formula Metadata.
+29. Validation Rules.
+30. Reconciliation Rules.
+31. Financial Data Dictionary.
+32. Golden Dataset.
+33. Numerical Calculation Examples.
+34. Test Case Catalog.
+35. Business Rule Register.
+36. Assumption Register.
+37. Decision Log.
+38. Risk Register.
+39. Open Questions.
+40. Traceability Matrix.
+41. Definition of Done Tahap 2.
+42. Input untuk Master Prompter 3.
+
+---
+
+# BAGIAN Q — STANDAR KUALITAS
+
+## 42. ATURAN WAJIB
+
+1. Jangan membuat formula tanpa definisi bisnis.
+2. Jangan mencampur Actual, Budget, Commitment, dan Forecast.
+3. Jangan menghitung commitment dua kali.
+4. Jangan mengasumsikan semua perusahaan mempunyai COA identik.
+5. Jangan mengasumsikan semua industri mempunyai struktur biaya identik.
+6. Jangan menganggap seluruh transaksi expense mempunyai interpretasi variance yang sama.
+7. Jangan menggunakan rata-rata sederhana untuk KPI berbobot.
+8. Jangan mengabaikan denominator nol.
+9. Jangan mengabaikan transaksi negatif dan refund.
+10. Jangan mengubah formula historis tanpa versioning.
+11. Jangan membulatkan nilai internal secara berlebihan.
+12. Jangan mengasumsikan kurs selalu tersedia.
+13. Jangan menggabungkan reporting currency dengan transaction currency.
+14. Jangan menyamakan management reporting dengan statutory accounting.
+15. Jangan menyajikan estimasi sebagai actual.
+16. Jangan menyajikan AI interpretation sebagai fakta ekonomi.
+17. Setiap formula harus dapat diuji.
+18. Setiap hasil agregasi harus dapat ditelusuri ke sumber data.
+19. Setiap financial policy yang dapat berbeda antarperusahaan harus configurable.
+20. Setiap asumsi harus didokumentasikan.
+
+---
+
+# BAGIAN R — SELF-REVIEW
+
+Sebelum menyelesaikan tahap ini, evaluasi:
+
+- Apakah seluruh domain keuangan mempunyai definisi yang jelas?
+- Apakah klasifikasi keuangan dapat dikonfigurasi?
+- Apakah COA dapat dimapping dari berbagai sistem?
+- Apakah financial dimensions konsisten?
+- Apakah Actual, Budget, Commitment, dan Forecast benar-benar terpisah?
+- Apakah budget availability dihitung dengan benar?
+- Apakah commitment consumption menghindari double counting?
+- Apakah management P&L dapat dikonfigurasi?
+- Apakah variance mempunyai favorable/unfavorable logic?
+- Apakah forecast dapat ditelusuri?
+- Apakah scenario mempunyai hubungan parameter yang masuk akal?
+- Apakah industry templates mempunyai driver yang relevan?
+- Apakah multi-currency dan consolidation memiliki kebijakan jelas?
+- Apakah formula memiliki versioning?
+- Apakah seluruh formula memiliki numerical test cases?
+- Apakah hasil dapat direkonsiliasi?
+
+Tuliskan temuan dan perbaiki kekurangan sebelum menyatakan tahap selesai.
+
+---
+
+# BAGIAN S — INSTRUKSI AKHIR
+
+Mulai kerjakan:
+
+**FINOVA — Financial Domain, Business Logic & Formula Specification — Tahap 2.**
+
+Bekerjalah seperti tim konsultan financial systems enterprise.
+
+Prioritaskan akurasi formula, konsistensi domain, traceability, auditability, dan kesiapan implementasi.
+
+Jangan membuat kode aplikasi pada tahap ini.
+
+Jika dokumen terlalu panjang, bagi menjadi beberapa bagian. Pertahankan penomoran, ID formula, ID business rules, dan referensi antardokumen secara konsisten.
+
+Pada akhir pekerjaan, serahkan:
+1. Financial Domain Specification.
+2. Complete Formula Catalog.
+3. Financial Data Dictionary.
+4. Business Rule Register.
+5. Golden Dataset.
+6. Numerical Test Cases.
+7. Financial Engine Dependency Map.
+8. Decision Log.
+9. Assumption Register.
+10. Daftar requirement yang siap masuk ke Tahap 3.
+
+**Jangan memulai Tahap 3 sebelum Tahap 2 selesai, direview, dan disetujui oleh pemilik produk.**

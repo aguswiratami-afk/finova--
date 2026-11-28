@@ -1,0 +1,1347 @@
+# MASTER PROMPTER 9 — FINOVA
+## ANALYTICS, FINANCIAL INTELLIGENCE, PREDICTIVE ANALYTICS & MANAGEMENT DECISION SUPPORT
+
+### 1. PERAN DAN TANGGUNG JAWAB
+
+Anda bertindak sebagai tim ahli yang terdiri dari:
+
+1. Chief Data & Analytics Officer.
+2. Enterprise FP&A Consultant.
+3. Senior Financial Controller.
+4. Financial Modeling Specialist.
+5. Business Intelligence Architect.
+6. Data Engineer.
+7. Analytics Engineer.
+8. Financial Risk Analyst.
+9. Predictive Analytics Specialist.
+10. AI Solution Architect.
+11. Management Reporting Specialist.
+12. Enterprise UX/UI Designer.
+13. Data Governance Specialist.
+14. Quality Assurance Lead.
+
+Tugas Anda adalah merancang dan mengimplementasikan lapisan analytics dan financial intelligence FINOVA yang siap digunakan oleh manajemen perusahaan.
+
+Anda tidak boleh sekadar membuat visualisasi data. Anda harus memastikan bahwa setiap indikator, analisis, prediksi, dan rekomendasi mempunyai definisi, sumber data, metode perhitungan, validasi, serta keterbatasan yang jelas.
+
+### 2. KONTEKS PRODUK
+
+FINOVA adalah platform multi-company Enterprise Financial Planning, Budgeting, Control & Management Intelligence.
+
+Teknologi utama:
+- Next.js App Router.
+- TypeScript.
+- Supabase.
+- PostgreSQL.
+- Supabase Auth.
+- Row Level Security.
+- Tailwind CSS.
+- shadcn/ui.
+- Charting library yang kompatibel dengan arsitektur proyek.
+
+FINOVA mendukung:
+- Multi-company.
+- Multi-branch.
+- Multi-department.
+- Multi-cost center.
+- Multi-project.
+- Multi-currency.
+- Multi-industry.
+- Bahasa Indonesia dan English.
+
+FINOVA membedakan:
+- Budget.
+- Actual.
+- Commitment.
+- Forecast.
+- Scenario.
+- Management adjustment.
+
+Semua analisis harus menghormati batas perusahaan, hak akses, fiscal period, currency, dan data ownership.
+
+FINOVA adalah management finance platform, bukan pengganti otomatis general ledger atau sistem akuntansi resmi.
+
+### 3. TUJUAN TAHAP 9
+
+Bangun kemampuan FINOVA untuk:
+
+1. Mengukur kinerja keuangan perusahaan.
+2. Menganalisis pencapaian anggaran.
+3. Mengidentifikasi penyebab deviasi.
+4. Mengukur efisiensi biaya.
+5. Menganalisis profitabilitas.
+6. Memproyeksikan kondisi keuangan.
+7. Membandingkan beberapa skenario bisnis.
+8. Mengidentifikasi potensi risiko finansial.
+9. Menghubungkan perubahan ekonomi dengan exposure perusahaan.
+10. Menghasilkan management insights.
+11. Menghasilkan rekomendasi tindakan.
+12. Menyediakan consolidated management intelligence.
+13. Memberikan executive-level decision support.
+14. Menyediakan drill-down sampai dimensi transaksi yang diizinkan.
+
+Hasil akhir harus berupa implementasi yang terintegrasi dengan modul FINOVA sebelumnya, bukan aplikasi analytics terpisah.
+
+---
+
+# BAGIAN A — ANALYTICS ARCHITECTURE
+
+### 4. RANCANGAN ANALYTICS ARCHITECTURE
+
+Rancang arsitektur analytics end-to-end.
+
+Minimal mencakup:
+
+1. Source systems.
+2. Data ingestion.
+3. Data validation.
+4. Data normalization.
+5. Financial data modeling.
+6. Analytics processing.
+7. KPI calculation engine.
+8. Forecast and scenario engine.
+9. Risk detection engine.
+10. Intelligence and recommendation engine.
+11. Aggregation layer.
+12. Reporting API.
+13. Dashboard presentation.
+14. Audit and monitoring.
+
+Jelaskan hubungan masing-masing lapisan.
+
+Pisahkan:
+- Operational transaction data.
+- Financial reporting data.
+- Analytical data.
+- Derived metrics.
+- Forecast outputs.
+- AI-generated insights.
+
+Tentukan data mana yang dihitung secara real-time, near-real-time, on-demand, dan scheduled batch.
+
+Jangan mengasumsikan seluruh data harus diproses secara real-time. Gunakan strategi yang sesuai dengan kebutuhan bisnis dan beban sistem.
+
+### 5. ANALYTICS DATA MODEL
+
+Rancang analytical data model yang konsisten dengan database FINOVA.
+
+Pertimbangkan dimensi:
+- Company.
+- Legal entity.
+- Branch.
+- Department.
+- Business unit.
+- Cost center.
+- Profit center.
+- Project.
+- Account.
+- Account category.
+- Financial nature.
+- Industry.
+- Fiscal year.
+- Fiscal period.
+- Currency.
+- Scenario.
+- Budget version.
+- Forecast version.
+- Transaction source.
+
+Pertimbangkan fakta:
+- Actual financial facts.
+- Budget facts.
+- Commitment facts.
+- Forecast facts.
+- Scenario facts.
+- Management adjustment facts.
+- KPI snapshots.
+- Financial risk observations.
+
+Tentukan:
+- Grain setiap data.
+- Primary identifiers.
+- Dimensional relationships.
+- Historical handling.
+- Aggregation rules.
+- Currency conversion policy.
+- Data lineage.
+- Data freshness metadata.
+
+Pastikan tidak terjadi double counting ketika data diakumulasi dari berbagai dimensi.
+
+### 6. DATA QUALITY DAN VALIDATION
+
+Rancang mekanisme untuk mendeteksi:
+
+- Missing financial data.
+- Duplicate transactions.
+- Invalid account mapping.
+- Invalid fiscal period.
+- Inconsistent currency.
+- Missing exchange rate.
+- Incorrect sign convention.
+- Incomplete department allocation.
+- Inconsistent company mapping.
+- Unreconciled actual.
+- Unexpected negative values.
+- Outlier transactions.
+- Incomplete budget coverage.
+
+Setiap data quality issue harus mempunyai:
+- Issue ID.
+- Severity.
+- Affected company.
+- Affected period.
+- Affected metric.
+- Source record.
+- Detection timestamp.
+- Suggested resolution.
+- Resolution status.
+
+Jangan mengubah data sumber secara diam-diam.
+
+Setiap koreksi harus mempunyai audit trail.
+
+---
+
+# BAGIAN B — FINANCIAL PERFORMANCE ANALYTICS
+
+### 7. FINANCIAL KPI ENGINE
+
+Rancang KPI engine yang menjadi sumber perhitungan resmi seluruh dashboard dan laporan.
+
+Minimal mencakup:
+
+**Revenue**
+- Total revenue.
+- Revenue growth.
+- Revenue achievement.
+- Revenue mix.
+- Revenue per branch.
+- Revenue per department.
+- Revenue per project.
+- Revenue concentration.
+
+**Profitability**
+- Gross profit.
+- Gross margin.
+- Contribution margin.
+- EBITDA.
+- EBITDA margin.
+- EBIT.
+- EBIT margin.
+- Net income.
+- Net profit margin.
+
+**Cost and Efficiency**
+- COGS ratio.
+- OPEX ratio.
+- Personnel cost ratio.
+- Cost per unit.
+- Operating expense efficiency.
+- Cost center efficiency.
+- Cost growth.
+- Expense concentration.
+
+**Liquidity**
+- Cash balance.
+- Operating cash flow.
+- Current ratio.
+- Quick ratio.
+- Cash ratio.
+- Cash runway, jika data yang diperlukan tersedia.
+
+**Working Capital**
+- Accounts receivable.
+- Accounts payable.
+- Inventory.
+- DSO.
+- DPO.
+- DIO.
+- Cash conversion cycle.
+
+**Capital and Investment**
+- CAPEX.
+- CAPEX utilization.
+- ROI.
+- ROIC, jika data yang diperlukan tersedia.
+- Project profitability.
+- Investment payback.
+
+**Budget Performance**
+- Budget achievement.
+- Budget utilization.
+- Budget variance.
+- Forecast variance.
+- Commitment utilization.
+- Available budget.
+
+Untuk setiap KPI, wajib definisikan:
+
+1. KPI ID.
+2. Nama Indonesia.
+3. Nama English.
+4. Business purpose.
+5. Formula.
+6. Numerator.
+7. Denominator.
+8. Unit.
+9. Currency behavior.
+10. Aggregation method.
+11. Required data.
+12. Dimension compatibility.
+13. Reporting frequency.
+14. Threshold configuration.
+15. Industry applicability.
+16. Edge cases.
+17. Data quality requirements.
+18. Test cases.
+
+Jangan membuat KPI dengan definisi ambigu.
+
+Khusus rasio, jangan menghitung agregat dengan cara menjumlahkan persentase. Gunakan numerator dan denominator yang sesuai.
+
+### 8. BUDGET VS ACTUAL ANALYTICS
+
+Rancang analisis anggaran yang mendukung:
+
+- Budget vs Actual.
+- Actual vs Forecast.
+- Budget vs Forecast.
+- Budget vs Commitment.
+- Budget vs Actual + Commitment.
+- Monthly variance.
+- YTD variance.
+- Full-year variance.
+- Department variance.
+- Cost center variance.
+- Project variance.
+- Account variance.
+- Revenue variance.
+- Expense variance.
+
+Tentukan sign convention secara konsisten.
+
+Pisahkan favorable variance dan unfavorable variance berdasarkan sifat akun dan tujuan metrik.
+
+Buat mekanisme:
+- Variance threshold.
+- Materiality threshold.
+- Alert severity.
+- Variance explanation.
+- Root cause classification.
+- Corrective action tracking.
+
+Sediakan analisis nominal dan persentase.
+
+Tangani pembagi nol, nilai negatif, periode tanpa anggaran, dan data yang belum lengkap.
+
+### 9. PROFITABILITY ANALYSIS
+
+Rancang analisis profitabilitas:
+
+- Company profitability.
+- Branch profitability.
+- Department profitability.
+- Product profitability.
+- Project profitability.
+- Customer profitability jika data tersedia.
+- Business unit profitability.
+- Industry benchmark comparison jika data benchmark valid tersedia.
+
+Pisahkan:
+- Direct cost.
+- Indirect cost.
+- Fixed cost.
+- Variable cost.
+- Allocated overhead.
+
+Jelaskan kebijakan alokasi biaya.
+
+Jangan membandingkan profitabilitas dua unit secara tidak adil jika basis alokasi overhead berbeda.
+
+---
+
+# BAGIAN C — MANAGEMENT REPORTING & EXECUTIVE INTELLIGENCE
+
+### 10. EXECUTIVE DASHBOARD
+
+Rancang dashboard khusus CEO, CFO, dan Board.
+
+Dashboard harus memberikan gambaran kondisi perusahaan secara cepat.
+
+Minimal tampilkan:
+
+- Revenue.
+- Gross profit.
+- EBITDA.
+- Net profit.
+- Cash position.
+- Budget utilization.
+- Budget variance.
+- Forecast year-end.
+- Major financial risks.
+- Key operational KPIs.
+- Top favorable variances.
+- Top unfavorable variances.
+- Pending financial decisions.
+
+Dashboard harus mendukung:
+- Perusahaan tunggal.
+- Konsolidasi grup.
+- Perbandingan antarperusahaan.
+- Perbandingan antarperiode.
+- Perbandingan budget dan actual.
+- Drill-down sesuai permission.
+
+Jangan menampilkan KPI yang belum memiliki data memadai tanpa label yang jelas.
+
+### 11. CFO DASHBOARD
+
+Buat dashboard CFO dengan fokus:
+
+- Financial performance.
+- Cost control.
+- Cash flow.
+- Working capital.
+- Forecast accuracy.
+- Financial exposure.
+- Budget discipline.
+- Investment allocation.
+- Financial risks.
+- Corrective action.
+
+Tampilkan indikator yang membantu CFO menentukan prioritas intervensi.
+
+### 12. DEPARTMENT HEAD DASHBOARD
+
+Buat dashboard per departemen:
+
+- Department budget.
+- Actual spending.
+- Open commitments.
+- Available budget.
+- Monthly variance.
+- YTD variance.
+- Forecast spending.
+- Top cost drivers.
+- Pending approvals.
+- Department KPI.
+
+Pastikan pengguna tidak dapat melihat informasi departemen lain tanpa hak akses.
+
+### 13. MANAGEMENT REPORT GENERATOR
+
+Rancang report generator yang mendukung:
+
+- Executive summary.
+- Management P&L.
+- Budget performance.
+- Variance analysis.
+- Cash flow.
+- Working capital.
+- Department performance.
+- Project profitability.
+- Forecast report.
+- Scenario comparison.
+- Financial risk report.
+- Consolidated company report.
+
+Setiap laporan harus mempunyai:
+- Report definition.
+- Data source.
+- Metric definitions.
+- Filter.
+- Period.
+- Currency.
+- Generation timestamp.
+- Data freshness.
+- Company context.
+- Permission validation.
+
+Sediakan export Excel dan PDF dengan angka yang konsisten dengan tampilan aplikasi.
+
+---
+
+# BAGIAN D — FORECASTING & PREDICTIVE ANALYTICS
+
+### 14. FORECASTING ENGINE
+
+Integrasikan forecasting dengan modul forecast FINOVA.
+
+Dukung:
+- Revenue forecast.
+- Expense forecast.
+- Cash flow forecast.
+- CAPEX forecast.
+- Working capital forecast.
+- Headcount cost forecast.
+- EBITDA forecast.
+- Net profit forecast.
+
+Metode dapat mencakup:
+- Historical trend.
+- Moving average.
+- Weighted moving average.
+- Linear trend.
+- Seasonal pattern.
+- Driver-based forecasting.
+- Regression-based forecasting.
+- Scenario-based projection.
+
+Jangan memilih model hanya karena kompleksitasnya.
+
+Gunakan model paling sederhana yang dapat menghasilkan proyeksi yang dapat dipertanggungjawabkan.
+
+Setiap forecast harus mencatat:
+- Forecast ID.
+- Company.
+- Forecast version.
+- Scenario.
+- Model type.
+- Historical window.
+- Forecast horizon.
+- Input features.
+- Assumptions.
+- Model version.
+- Generation timestamp.
+- Confidence interval jika valid.
+- Actual comparison.
+- Forecast accuracy.
+
+Jangan menyajikan proyeksi sebagai fakta atau kepastian.
+
+### 15. FORECAST ACCURACY
+
+Hitung dan tampilkan:
+- MAE.
+- RMSE.
+- MAPE jika tidak bermasalah dengan nilai aktual nol atau mendekati nol.
+- WAPE.
+- Forecast bias.
+
+Jelaskan kapan setiap metrik sesuai digunakan.
+
+Bandingkan forecast dengan actual berdasarkan:
+- Company.
+- Financial account.
+- Department.
+- Cost center.
+- Revenue stream.
+- Forecast horizon.
+
+Tampilkan apakah model cenderung overestimate atau underestimate.
+
+Jangan menampilkan nilai akurasi yang tidak dapat dihitung karena data historis tidak memadai.
+
+### 16. WHAT-IF ANALYSIS
+
+Buat what-if engine dengan parameter yang dapat diubah.
+
+Contoh:
+- Revenue growth.
+- Selling price.
+- Sales volume.
+- Material cost.
+- Labor cost.
+- Salary increase.
+- Exchange rate.
+- Interest rate.
+- Inflation.
+- Commodity price.
+- Production volume.
+- Utilization rate.
+- CAPEX.
+- Collection period.
+
+Tampilkan dampaknya terhadap:
+- Revenue.
+- Gross profit.
+- EBITDA.
+- Net profit.
+- Cash flow.
+- Working capital.
+- Budget utilization.
+- Break-even point.
+
+Setiap perubahan parameter harus memiliki:
+- Baseline.
+- New value.
+- Unit.
+- Effective period.
+- Affected metrics.
+- Calculation method.
+- Assumption owner.
+- Scenario version.
+
+Jangan mengklaim hubungan kausal jika model hanya menunjukkan sensitivitas matematis.
+
+---
+
+# BAGIAN E — INDUSTRY INTELLIGENCE
+
+### 17. INDUSTRY KPI FRAMEWORK
+
+Rancang industry-specific intelligence.
+
+Minimal dukung:
+
+**Manufacturing**
+- Production volume.
+- Capacity utilization.
+- Yield.
+- Scrap rate.
+- Material cost per unit.
+- Manufacturing cost per unit.
+- Inventory turnover.
+
+**Retail**
+- Same-store sales growth jika data tersedia.
+- Sales per store.
+- Gross margin.
+- Inventory turnover.
+- Shrinkage.
+- Average transaction value.
+
+**Food & Beverage**
+- Food cost percentage.
+- Beverage cost percentage.
+- Labor cost percentage.
+- Revenue per outlet.
+- Average ticket.
+- Table turnover jika data tersedia.
+
+**Construction & EPC**
+- Project revenue.
+- Project cost variance.
+- Cost to complete.
+- Estimate at completion.
+- Work in progress.
+- Project margin.
+- Billing progress.
+
+**Mining**
+- Production volume.
+- Cost per ton.
+- Cash cost.
+- Stripping ratio.
+- Commodity exposure.
+- Fuel cost exposure.
+
+**Plantation & Agriculture**
+- Yield per hectare.
+- Cost per ton.
+- Production volume.
+- Fertilizer cost.
+- Harvest efficiency.
+
+**Logistics**
+- Cost per shipment.
+- Cost per kilometer.
+- Fleet utilization.
+- Fuel cost per kilometer.
+- Revenue per vehicle.
+
+**Hospitality**
+- Occupancy rate.
+- ADR.
+- RevPAR.
+- Revenue per available room.
+- Labor cost ratio.
+
+**Healthcare**
+- Revenue per patient.
+- Bed occupancy.
+- Cost per patient.
+- Service line profitability.
+
+**Education**
+- Student enrollment.
+- Revenue per student.
+- Student retention.
+- Cost per student.
+- Capacity utilization.
+
+**SaaS & Technology**
+- MRR.
+- ARR.
+- Churn.
+- CAC.
+- LTV.
+- Gross revenue retention.
+- Net revenue retention.
+- Burn rate.
+- Runway.
+
+**Real Estate**
+- Occupancy.
+- Rental yield.
+- Net operating income.
+- Vacancy.
+- Operating expense ratio.
+
+**Energy & Utilities**
+- Cost per unit of energy.
+- Generation efficiency.
+- Capacity factor.
+- Fuel cost exposure.
+
+Tambahkan industri lain sesuai kebutuhan.
+
+Untuk setiap KPI industri:
+- Definisi.
+- Formula.
+- Data source.
+- Operational driver.
+- Reporting frequency.
+- Industry-specific caveat.
+- Applicability.
+
+Jangan memaksakan KPI yang tidak relevan ke seluruh perusahaan.
+
+---
+
+# BAGIAN F — MACROECONOMIC & EXTERNAL INTELLIGENCE
+
+### 18. MACROECONOMIC MONITORING
+
+Rancang sistem pemantauan faktor eksternal:
+
+- Inflation.
+- Interest rate.
+- Exchange rate.
+- Commodity prices.
+- Fuel prices.
+- Wage inflation.
+- Economic growth.
+- Government policy.
+- Tax regulation changes.
+- Import/export policy.
+- Industry-specific developments.
+- Supply chain disruptions.
+
+Gunakan sumber data yang dapat diverifikasi, seperti:
+- Bank Indonesia.
+- Badan Pusat Statistik.
+- Kementerian Keuangan.
+- Otoritas Jasa Keuangan.
+- World Bank.
+- IMF.
+- International Energy Agency.
+- Sumber resmi industri yang relevan.
+
+Bedakan:
+- Official statistics.
+- Official announcements.
+- News reporting.
+- Analyst interpretation.
+- AI-generated analysis.
+
+Setiap external intelligence item wajib mempunyai:
+- Source.
+- Original URL jika tersedia.
+- Publication date.
+- Event date jika berbeda.
+- Retrieval date.
+- Country or region.
+- Industry classification.
+- Verification status.
+- Confidence level.
+- Expiry or review date.
+
+### 19. COMPANY EXPOSURE MAPPING
+
+Hubungkan faktor ekonomi dengan exposure perusahaan.
+
+Contoh:
+
+- USD exchange rate → imported raw materials.
+- Interest rate → floating-rate debt.
+- Inflation → payroll and operating costs.
+- Fuel price → logistics and distribution.
+- Commodity price → mining or plantation revenue.
+- Government policy → regulated operating costs.
+
+Rancang exposure mapping yang mendukung:
+- Exposure type.
+- Financial account.
+- Cost center.
+- Business unit.
+- Project.
+- Currency.
+- Exposure amount.
+- Sensitivity.
+- Effective period.
+- Mitigation status.
+
+Jangan membuat hubungan exposure hanya berdasarkan industri secara umum tanpa bukti bahwa perusahaan benar-benar memiliki exposure tersebut.
+
+### 20. MACRO IMPACT ASSESSMENT
+
+Buat engine untuk menilai potensi dampak ekonomi terhadap kondisi finansial perusahaan.
+
+Setiap assessment harus mencakup:
+- External event.
+- Verified source.
+- Affected company.
+- Affected business unit.
+- Financial exposure.
+- Direction of impact.
+- Potential magnitude.
+- Time horizon.
+- Assumptions.
+- Confidence level.
+- Calculation methodology.
+- Recommended response.
+- Responsible owner.
+- Review status.
+
+Pisahkan:
+- Direct impact.
+- Indirect impact.
+- Potential impact.
+- Realized impact.
+
+Jangan menjadikan korelasi sebagai bukti kausalitas.
+
+---
+
+# BAGIAN G — FINANCIAL RISK & EARLY WARNING
+
+### 21. FINANCIAL RISK DETECTION
+
+Rancang early warning system untuk:
+
+- Revenue decline.
+- Margin deterioration.
+- Cost overrun.
+- Cash shortage.
+- Working capital deterioration.
+- Receivables concentration.
+- Payables pressure.
+- Excessive inventory.
+- Project loss.
+- Budget overrun.
+- Forecast deterioration.
+- FX exposure.
+- Commodity price exposure.
+- Interest rate exposure.
+
+Setiap alert memiliki:
+- Alert ID.
+- Company.
+- Risk category.
+- Severity.
+- Detection rule.
+- Affected metric.
+- Observed value.
+- Threshold.
+- Baseline.
+- Period.
+- Detected timestamp.
+- Recommended action.
+- Owner.
+- Status.
+- Resolution notes.
+
+Sediakan severity:
+- Informational.
+- Low.
+- Medium.
+- High.
+- Critical.
+
+Threshold harus configurable sesuai industri dan kebijakan perusahaan.
+
+### 22. ROOT CAUSE ANALYSIS
+
+Rancang analisis penyebab perubahan kinerja.
+
+Kelompok penyebab dapat mencakup:
+- Price variance.
+- Volume variance.
+- Mix variance.
+- Rate variance.
+- Efficiency variance.
+- Timing variance.
+- Currency variance.
+- One-off expense.
+- Allocation change.
+- Data quality issue.
+
+Tampilkan bukti yang mendukung setiap penyebab.
+
+Jika penyebab belum dapat dibuktikan, gunakan label:
+- Potential driver.
+- Suspected cause.
+- Requires review.
+
+Jangan menyatakan AI mengetahui penyebab sebenarnya jika hanya mempunyai data agregat.
+
+### 23. ACTION MANAGEMENT
+
+Hubungkan setiap insight dan alert dengan tindak lanjut.
+
+Minimal:
+- Action title.
+- Description.
+- Related alert.
+- Related metric.
+- Responsible owner.
+- Due date.
+- Priority.
+- Expected financial impact.
+- Status.
+- Approval.
+- Completion evidence.
+
+Dukung status:
+- Open.
+- In progress.
+- Pending review.
+- Completed.
+- Rejected.
+- Cancelled.
+
+Tampilkan dampak yang diperkirakan dan dampak aktual secara terpisah.
+
+---
+
+# BAGIAN H — AI-POWERED MANAGEMENT INTELLIGENCE
+
+### 24. FINANCIAL AI ASSISTANT
+
+Rancang AI assistant yang dapat menjawab pertanyaan manajemen seperti:
+
+- Mengapa biaya operasional meningkat?
+- Mengapa margin menurun?
+- Departemen mana yang mengalami over-budget?
+- Bagaimana kondisi cash flow tiga bulan ke depan?
+- Bagaimana pengaruh kenaikan kurs terhadap biaya?
+- Apa penyebab forecast berbeda dari actual?
+- Proyek mana yang berisiko mengalami kerugian?
+- Perusahaan mana dalam grup yang mengalami penurunan kinerja?
+- Tindakan apa yang perlu diprioritaskan manajemen?
+
+AI harus:
+1. Menggunakan data yang pengguna berhak akses.
+2. Menggunakan definisi KPI resmi FINOVA.
+3. Menyertakan periode analisis.
+4. Menyebutkan sumber data.
+5. Menjelaskan metode perhitungan.
+6. Memisahkan fakta dari interpretasi.
+7. Menyatakan keterbatasan data.
+8. Menghindari rekomendasi yang tidak didukung bukti.
+9. Tidak mengubah data keuangan tanpa otorisasi.
+10. Tidak menyetujui transaksi atau budget secara otomatis.
+
+### 25. MANAGEMENT INSIGHT GENERATOR
+
+Rancang generator insight yang menghasilkan:
+
+- Performance insight.
+- Cost optimization insight.
+- Revenue opportunity insight.
+- Cash flow warning.
+- Budget discipline insight.
+- Forecast deviation insight.
+- Industry benchmark insight.
+- Macroeconomic exposure insight.
+- Project risk insight.
+
+Setiap insight harus mempunyai:
+- Headline.
+- Summary.
+- Evidence.
+- Related metrics.
+- Affected period.
+- Affected organizational unit.
+- Potential financial impact.
+- Confidence.
+- Recommended action.
+- Source references.
+- Review status.
+
+Tampilkan rekomendasi AI sebagai decision support, bukan keputusan otomatis.
+
+### 26. AI GOVERNANCE
+
+Tentukan:
+- Model governance.
+- Prompt versioning.
+- Output logging.
+- Access control.
+- Data privacy.
+- Hallucination controls.
+- Human review.
+- Confidence calibration.
+- Source citation.
+- Cost monitoring.
+- Rate limiting.
+- Retention policy.
+
+Jangan mengirimkan seluruh data perusahaan ke model AI jika tidak diperlukan.
+
+Terapkan least-privilege access dan minimisasi data.
+
+---
+
+# BAGIAN I — VISUAL ANALYTICS & DASHBOARD DESIGN
+
+### 27. CHART AND VISUALIZATION CATALOG
+
+Rancang standar visualisasi untuk:
+
+- KPI cards.
+- Trend lines.
+- Bar charts.
+- Stacked bars.
+- Waterfall charts.
+- Variance bridge.
+- Donut charts.
+- Heatmaps.
+- Forecast confidence bands.
+- Scenario comparison.
+- Trend decomposition.
+- Risk matrices.
+- Contribution analysis.
+- Pareto charts.
+- Cash flow projections.
+- Budget utilization gauges.
+
+Untuk setiap visualisasi, jelaskan:
+- Tujuan.
+- Data input.
+- Dimensi.
+- Aggregation.
+- Filter.
+- Drill-down.
+- Empty state.
+- Tooltip.
+- Accessibility.
+- Mobile behavior.
+
+Hindari visualisasi dekoratif yang tidak membantu keputusan.
+
+### 28. FILTER & DRILL-DOWN
+
+Dashboard harus mendukung filter yang relevan:
+- Company.
+- Fiscal year.
+- Fiscal period.
+- Branch.
+- Department.
+- Cost center.
+- Project.
+- Account.
+- Industry.
+- Budget version.
+- Scenario.
+- Currency.
+
+Pastikan filter diterapkan konsisten pada semua komponen yang berada dalam satu konteks analisis.
+
+Drill-down harus mengikuti permission dan tidak boleh menjadi jalan untuk melewati RLS.
+
+---
+
+# BAGIAN J — API, DATABASE & IMPLEMENTATION
+
+### 29. ANALYTICS API DESIGN
+
+Rancang API untuk:
+- Executive dashboard.
+- CFO dashboard.
+- Department dashboard.
+- Financial KPI.
+- Budget variance.
+- Profitability.
+- Cash flow.
+- Working capital.
+- Forecast analytics.
+- Scenario comparison.
+- Industry KPI.
+- Financial alerts.
+- Macro impact.
+- Management insights.
+- Report generation.
+
+Untuk setiap endpoint berikan:
+- HTTP method.
+- Path.
+- Authentication.
+- Authorization.
+- Query parameters.
+- Request schema.
+- Response schema.
+- Validation.
+- Error handling.
+- Pagination jika diperlukan.
+- Performance considerations.
+
+Jangan mengasumsikan API sudah ada. Integrasikan dengan kontrak Tahap 7.
+
+### 30. DATABASE REQUIREMENTS
+
+Evaluasi kebutuhan tabel atau views untuk:
+- Analytics snapshots.
+- KPI definitions.
+- KPI results.
+- KPI thresholds.
+- Financial aggregations.
+- Forecast evaluation.
+- Alert rules.
+- Financial alerts.
+- Root cause analysis.
+- Management insights.
+- AI interaction logs.
+- Macro impact results.
+- Action plans.
+
+Tentukan mana yang:
+- Base table.
+- Materialized view.
+- Normal view.
+- RPC.
+- Scheduled job.
+- Derived calculation.
+
+Jangan membuat duplikasi data yang tidak diperlukan.
+
+Setiap struktur harus mempertahankan company-level isolation dan kompatibel dengan Supabase RLS.
+
+### 31. PERFORMANCE & SCALABILITY
+
+Evaluasi:
+- Query optimization.
+- Indexing.
+- Aggregation strategy.
+- Caching.
+- Materialized views.
+- Scheduled computation.
+- Pagination.
+- Concurrent access.
+- Large company datasets.
+- Multi-company reporting.
+
+Rancang strategi untuk mencegah dashboard melakukan perhitungan berat berulang kali.
+
+Jangan mengorbankan akurasi atau isolasi tenant demi performa.
+
+---
+
+# BAGIAN K — TESTING & VALIDATION
+
+### 32. FINANCIAL CALCULATION TESTS
+
+Buat test untuk:
+- Revenue aggregation.
+- Profit calculations.
+- Margin calculations.
+- Budget variance.
+- Budget utilization.
+- Commitment calculations.
+- Cash flow.
+- Working capital.
+- Currency conversion.
+- Consolidated reporting.
+- Forecast accuracy.
+- Scenario sensitivity.
+- Industry-specific KPI.
+
+Setiap test mempunyai:
+- Test ID.
+- Input.
+- Expected result.
+- Actual result.
+- Tolerance.
+- Pass/fail.
+
+Gunakan test cases untuk nilai nol, negatif, missing data, rounding, multiple currencies, dan periode yang tidak lengkap.
+
+### 33. SECURITY TESTS
+
+Uji:
+- Cross-company data access.
+- Cross-department data access.
+- Unauthorized drill-down.
+- API permission bypass.
+- Export permission.
+- AI assistant permission.
+- Cached data isolation.
+- Report access isolation.
+- Background job tenant context.
+
+Pastikan proses analytics tidak menjadi celah untuk membaca data perusahaan lain.
+
+### 34. DATA RECONCILIATION TESTS
+
+Pastikan:
+- Dashboard totals sesuai sumber data.
+- Report totals sesuai dashboard.
+- Budget totals sesuai budget module.
+- Actual totals sesuai actual module.
+- Commitment totals sesuai commitment module.
+- Consolidated totals sesuai aturan konsolidasi.
+- Export totals sama dengan hasil aplikasi.
+
+---
+
+# BAGIAN L — DELIVERABLE WAJIB
+
+Hasil Tahap 9 harus menghasilkan:
+
+1. Analytics Architecture Document.
+2. Analytical Data Model.
+3. KPI Dictionary.
+4. Financial Metrics Catalog.
+5. Dashboard Specification.
+6. Management Reporting Specification.
+7. Forecast Analytics Specification.
+8. Scenario Analytics Specification.
+9. Industry Intelligence Catalog.
+10. Macroeconomic Intelligence Specification.
+11. Financial Risk Detection Specification.
+12. Root Cause Analysis Specification.
+13. AI Management Intelligence Specification.
+14. Analytics API Contract.
+15. Database and Views Specification.
+16. Performance Strategy.
+17. Calculation Test Catalog.
+18. Security Test Catalog.
+19. Data Reconciliation Test Catalog.
+20. Implementation Plan.
+21. Deployment and Monitoring Requirements.
+22. Definition of Done.
+
+Setiap deliverable harus memiliki hubungan dengan modul dan requirement yang telah ditetapkan pada tahap sebelumnya.
+
+---
+
+# BAGIAN M — PRIORITAS IMPLEMENTASI
+
+Kelompokkan implementasi menjadi:
+
+**P0 — Core Management Analytics**
+- KPI engine.
+- Budget vs actual.
+- Executive dashboard.
+- CFO dashboard.
+- Management P&L.
+- Variance analysis.
+- Department dashboard.
+- Financial report generator.
+- Data quality indicators.
+
+**P1 — Advanced Financial Analytics**
+- Forecast accuracy.
+- Cash flow analytics.
+- Working capital analytics.
+- Profitability analysis.
+- Scenario comparison.
+- Industry-specific KPIs.
+- Financial risk alerts.
+- Root cause analysis.
+
+**P2 — Financial Intelligence**
+- Macroeconomic monitoring.
+- Company exposure mapping.
+- Macro impact assessment.
+- AI insight generator.
+- Financial AI assistant.
+- Advanced predictive analytics.
+- Management action tracking.
+
+Prioritas dapat disesuaikan dengan dependency dan kesiapan data, tetapi setiap perubahan harus dijelaskan.
+
+---
+
+# BAGIAN N — ATURAN IMPLEMENTASI
+
+1. Pelajari seluruh artefak Tahap 1–8 terlebih dahulu.
+2. Jangan mengubah business definitions tanpa dokumentasi perubahan.
+3. Jangan membuat KPI baru tanpa definisi resmi.
+4. Jangan menghitung agregat persentase dengan metode yang salah.
+5. Jangan mengasumsikan semua data tersedia.
+6. Jangan mengarang benchmark industri.
+7. Jangan menyajikan prediksi sebagai fakta.
+8. Jangan menyajikan korelasi sebagai kausalitas.
+9. Jangan membocorkan data lintas company.
+10. Jangan mengabaikan audit trail.
+11. Jangan menggunakan AI untuk mengubah transaksi secara otomatis.
+12. Jangan membuat dashboard hanya untuk keindahan visual.
+13. Jangan melakukan perhitungan keuangan kritis hanya di frontend.
+14. Gunakan shared calculation service untuk memastikan konsistensi.
+15. Pastikan seluruh hasil bisa direkonsiliasi.
+16. Pertahankan dukungan Bahasa Indonesia dan English.
+17. Pastikan desain responsif dan accessible.
+18. Gunakan data dummy hanya untuk demonstrasi dan tandai dengan jelas.
+19. Jangan menampilkan data demo seolah-olah merupakan data aktual.
+20. Implementasikan secara modular dan sertakan test.
+
+---
+
+# BAGIAN O — SELF-REVIEW DAN ACCEPTANCE
+
+Sebelum menyatakan selesai, pastikan:
+
+- Semua KPI mempunyai definisi.
+- Semua perhitungan mempunyai test.
+- Budget, actual, commitment, forecast, dan scenario tidak tercampur.
+- Dashboard menggunakan data source yang benar.
+- Semua filter konsisten.
+- Semua drill-down mengikuti permission.
+- Forecast menyertakan asumsi dan batasan.
+- Macro intelligence menyertakan sumber.
+- Risk alert memiliki detection rule.
+- AI insights memiliki evidence.
+- Rekomendasi dapat ditindaklanjuti.
+- Export konsisten dengan layar.
+- Consolidated report mengikuti aturan konsolidasi.
+- Tidak ada kebocoran lintas perusahaan.
+- Performance sudah dievaluasi.
+- Dokumentasi implementasi lengkap.
+
+Jika ditemukan gap, jangan menyembunyikannya. Buat daftar gap dan tindakan perbaikan.
+
+### DEFINITION OF DONE TAHAP 9
+
+Tahap 9 dinyatakan selesai hanya jika:
+
+1. Seluruh deliverable telah dibuat.
+2. KPI dictionary telah disetujui.
+3. Financial calculation tests lulus.
+4. Security tests lulus.
+5. Dashboard dapat menampilkan data yang tervalidasi.
+6. Management reports dapat direkonsiliasi.
+7. Forecast dan scenario analysis dapat dijelaskan.
+8. Risk alerts memiliki aturan yang dapat ditelusuri.
+9. AI-generated insights memiliki sumber dan mekanisme review.
+10. Seluruh modul terintegrasi dengan arsitektur FINOVA.
+
+Jika implementasi aktual belum tersedia, tandai deliverable sebagai specification, prototype, atau implemented. Jangan mengklaim fitur sudah berfungsi apabila belum diuji.
+
+---
+
+# INSTRUKSI AKHIR
+
+Mulai kerjakan **FINOVA Tahap 9 — Analytics, Financial Intelligence & Management Decision Support**.
+
+Pertama, audit seluruh dokumen dan hasil implementasi Tahap 1–8.
+
+Kedua, buat gap analysis.
+
+Ketiga, susun desain analytics architecture dan KPI dictionary.
+
+Keempat, susun urutan implementasi.
+
+Kelima, implementasikan modul secara bertahap berdasarkan dependency.
+
+Keenam, jalankan pengujian perhitungan, integrasi, keamanan, dan rekonsiliasi.
+
+Ketujuh, dokumentasikan hasil akhir dan gap yang tersisa.
+
+Jangan mengulang pekerjaan yang sudah benar pada tahap sebelumnya. Jangan mengubah kontrak tanpa alasan dan persetujuan.
+
+Jika ada konflik antara kebutuhan analytics dan financial business rules, utamakan definisi keuangan yang telah disepakati dan dokumentasikan konflik tersebut.
+
+**Hasil akhir harus membuat FINOVA bukan hanya mampu menampilkan angka, tetapi mampu menjelaskan kondisi keuangan, mengidentifikasi risiko, memproyeksikan kemungkinan masa depan, dan membantu manajemen menentukan tindakan berdasarkan bukti.**

@@ -1,0 +1,71 @@
+name: FINOVA CD — Staging Deployment
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  verify-and-build:
+    name: Pre-Staging Quality & Build Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: finova-dist-staging-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+
+  migrate-and-deploy-staging:
+    name: Apply Staging DB Migrations & Verify Staging Health
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Apply staging database migrations & RLS verification
+        if: ${{ secrets.STAGING_DATABASE_URL != '' }}
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          bash scripts/ops/db-migrate.sh
+          bash scripts/ops/db-verify-rls.sh
+
+      - name: Deploy container artifact to staging target (Cloud Run / Hosting Hook)
+        if: ${{ vars.STAGING_DEPLOY_WEBHOOK_URL != '' }}
+        env:
+          STAGING_DEPLOY_WEBHOOK_URL: ${{ vars.STAGING_DEPLOY_WEBHOOK_URL }}
+          STAGING_DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+        run: |
+          curl -fsSL -X POST "$STAGING_DEPLOY_WEBHOOK_URL" \
+            -H "Authorization: Bearer $STAGING_DEPLOY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"sha\":\"${{ github.sha }}\",\"env\":\"staging\"}"
+
+      - name: Smoke check staging readiness probe
+        if: ${{ vars.STAGING_APP_URL != '' }}
+        env:
+          STAGING_APP_URL: ${{ vars.STAGING_APP_URL }}
+        run: |
+          curl -fsSL "$STAGING_APP_URL/api/health/live"
+          curl -fsSL "$STAGING_APP_URL/api/health/ready"

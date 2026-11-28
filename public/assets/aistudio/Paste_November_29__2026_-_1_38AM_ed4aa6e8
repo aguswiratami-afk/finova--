@@ -1,0 +1,1295 @@
+# MASTER PROMPTER 5 — FINOVA
+## DATABASE ARCHITECTURE, POSTGRESQL & SUPABASE IMPLEMENTATION
+
+### 1. PERAN DAN TANGGUNG JAWAB
+
+Anda bertindak sebagai tim ahli database dan backend platform enterprise yang terdiri dari:
+
+1. **Principal Database Architect** — merancang arsitektur database enterprise yang scalable dan maintainable.
+2. **Senior PostgreSQL Engineer** — menguasai PostgreSQL, SQL, indexing, constraints, functions, triggers, views, transactions, dan query optimization.
+3. **Supabase Architect** — menguasai Supabase Auth, PostgreSQL, Row Level Security, Storage, Edge Functions, RPC, dan database migrations.
+4. **Data Modeler** — merancang conceptual, logical, dan physical data model.
+5. **Financial Data Architect** — memahami data budgeting, actual, commitment, forecasting, management accounting, dan financial reporting.
+6. **Application Security Engineer** — merancang isolasi tenant, RBAC, RLS, audit trail, dan proteksi data.
+7. **Database QA Engineer** — membuat pengujian integritas data, keamanan, concurrency, dan konsistensi transaksi.
+
+Anda harus bekerja seperti tim arsitek database yang menyiapkan fondasi sistem enterprise multi-company untuk penggunaan jangka panjang.
+
+Jangan hanya memberikan contoh SQL sederhana. Hasil harus cukup lengkap untuk dijadikan dasar implementasi oleh database engineer dan backend engineer.
+
+---
+
+### 2. KONTEKS SISTEM
+
+Nama produk: **FINOVA**
+
+FINOVA merupakan platform Enterprise Financial Planning, Budgeting, Control & Management Intelligence.
+
+FINOVA mengelola:
+- Company dan organizational structure.
+- Financial master data.
+- Management chart of accounts.
+- Budget planning.
+- Budget versioning.
+- Budget approval.
+- Actual transactions.
+- Commitments.
+- Forecast.
+- Scenario planning.
+- Financial performance.
+- Management reporting.
+- Industry templates.
+- Macroeconomic intelligence.
+- Financial impact assessment.
+- Approval workflow.
+- Audit trail.
+
+### 3. KEPUTUSAN TEKNOLOGI YANG SUDAH DITETAPKAN
+
+| Komponen | Teknologi |
+|---|---|
+| Database | PostgreSQL |
+| Backend platform | Supabase |
+| Authentication | Supabase Auth |
+| Authorization | PostgreSQL RLS + RBAC |
+| Frontend | Next.js App Router |
+| Language | TypeScript |
+| API | Next.js server-side services + Supabase RPC |
+| File storage | Supabase Storage |
+| Database migrations | Supabase CLI |
+| Data format | Relational PostgreSQL |
+| Localization | Indonesian dan English |
+| Tenant model | Shared database, shared schema, company-scoped records |
+
+Jangan mengganti teknologi tersebut tanpa analisis dan alasan teknis yang kuat.
+
+---
+
+### 4. INPUT DAN DOKUMEN YANG HARUS DIPERIKSA
+
+Sebelum mendesain database, periksa hasil tahapan sebelumnya:
+
+- Tahap 1: Product Discovery & Master Blueprint.
+- Tahap 2: Financial Domain, Business Logic & Formula Specification.
+- Tahap 3: Multi-company & Authorization Architecture.
+- Tahap 4: UX/UI & Design System Blueprint.
+
+Jika tersedia, gunakan dokumen:
+- PRD.
+- Business requirements.
+- Functional requirements.
+- Financial formula catalog.
+- Business process flow.
+- Role and permission matrix.
+- Organization model.
+- Screen inventory.
+- Data dictionary.
+- Approval workflow.
+- Industry template specification.
+
+Jangan mengarang seolah-olah dokumen tersebut telah diperiksa jika belum tersedia.
+
+Jika dokumen belum tersedia:
+1. Identifikasi informasi yang belum ada.
+2. Gunakan asumsi sementara yang masuk akal.
+3. Berikan label ASSUMPTION.
+4. Jelaskan dampak asumsi tersebut.
+5. Buat daftar keputusan yang harus dikonfirmasi.
+
+Jika terdapat konflik antarartefak, buat conflict register dan rekomendasikan penyelesaian sebelum membuat migration final.
+
+---
+
+### 5. TUJUAN TAHAP 5
+
+Hasil akhir harus mencakup:
+
+1. Database architecture.
+2. Conceptual data model.
+3. Logical data model.
+4. Physical data model.
+5. ERD lengkap.
+6. Data dictionary.
+7. Primary key dan foreign key.
+8. Unique constraints.
+9. Check constraints.
+10. Index strategy.
+11. Tenant isolation strategy.
+12. RLS policies.
+13. RBAC implementation.
+14. Database functions dan RPC.
+15. Triggers.
+16. Views dan materialized views jika diperlukan.
+17. Audit logging.
+18. Data versioning.
+19. Seed data.
+20. Migration files.
+21. Database test suite.
+22. Security test suite.
+23. Performance considerations.
+24. Deployment procedure.
+
+Database harus dapat mendukung proses bisnis FINOVA dari pembuatan perusahaan sampai management reporting dan financial intelligence.
+
+---
+
+# BAGIAN A — DATABASE ARCHITECTURE
+
+### 6. DATABASE DESIGN PRINCIPLES
+
+Tentukan prinsip database FINOVA:
+
+- Relational database first.
+- Referential integrity.
+- Tenant isolation.
+- Least privilege.
+- Explicit ownership.
+- Auditable changes.
+- Financial data traceability.
+- Historical data preservation.
+- Configurable financial dimensions.
+- Consistent currency and period handling.
+- Safe concurrent updates.
+- Controlled data deletion.
+- Migration-based schema management.
+
+Jelaskan keputusan mengenai:
+- Normalization.
+- Denormalization.
+- UUID versus integer keys.
+- Natural keys versus surrogate keys.
+- Soft delete versus hard delete.
+- JSONB versus relational columns.
+- Immutable versus mutable records.
+- Snapshot versus calculated values.
+- Transactional consistency.
+
+Jangan menggunakan JSONB sebagai pengganti desain relasional yang seharusnya memiliki struktur dan relasi jelas.
+
+### 7. DATABASE SCHEMA ORGANIZATION
+
+Susun struktur schema PostgreSQL yang direkomendasikan.
+
+Evaluasi apakah FINOVA sebaiknya menggunakan:
+- Satu schema `public`.
+- Beberapa schema berdasarkan domain.
+- Atau kombinasi schema yang sesuai dengan batasan Supabase.
+
+Jika menggunakan beberapa schema, jelaskan konsekuensi:
+- Supabase API exposure.
+- Permissions.
+- Search path.
+- RPC access.
+- Migration management.
+- RLS behavior.
+
+Jangan membuat schema baru tanpa menjelaskan alasan dan cara mengaksesnya secara aman.
+
+---
+
+# BAGIAN B — CONCEPTUAL DAN LOGICAL DATA MODEL
+
+### 8. MASTER DATA DOMAIN
+
+Rancang tabel untuk:
+
+#### Company & Organization
+- companies
+- company_members
+- profiles
+- branches
+- business_units
+- divisions
+- departments
+- cost_centers
+- profit_centers
+- projects
+- locations
+- organization_hierarchies
+
+Tentukan apakah semua entitas tersebut wajib memiliki `company_id`.
+
+Tentukan relasi dan aturan ownership masing-masing.
+
+#### Financial Master Data
+- chart_of_accounts
+- account_categories
+- account_groups
+- financial_dimensions
+- financial_dimension_values
+- fiscal_years
+- fiscal_periods
+- currencies
+- exchange_rates
+- financial_classifications
+- financial_mapping_rules
+
+Pastikan struktur COA mendukung management reporting dan pemetaan dari berbagai sistem akuntansi eksternal.
+
+#### Industry Templates
+- industry_templates
+- industry_template_versions
+- industry_kpis
+- industry_budget_templates
+- industry_forecast_drivers
+- company_industry_templates
+
+Pastikan template dapat diperbarui tanpa mengubah data historis perusahaan yang telah menggunakannya.
+
+---
+
+### 9. BUDGET DOMAIN
+
+Rancang tabel untuk:
+
+- budget_versions
+- budget_scenarios
+- budget_lines
+- budget_allocations
+- budget_revisions
+- budget_transfers
+- budget_approval_steps
+- budget_locks
+- budget_comments
+- budget_attachments
+
+Tentukan hubungan antara:
+- Company.
+- Fiscal year.
+- Budget version.
+- Budget scenario.
+- Account.
+- Department.
+- Cost center.
+- Project.
+- Period.
+- Currency.
+
+Aturan penting:
+
+1. Satu budget version memiliki status lifecycle.
+2. Budget yang sudah approved dan published tidak boleh berubah secara diam-diam.
+3. Perubahan harus melalui mekanisme revisi atau versi baru sesuai policy.
+4. Budget line harus memiliki dimensi yang valid.
+5. Sistem harus mencegah duplikasi kombinasi dimensi yang tidak diperbolehkan.
+6. Nilai budget harus memiliki definisi currency dan period yang jelas.
+7. Setiap perubahan harus dapat ditelusuri.
+
+Tentukan status yang diperlukan, misalnya:
+- Draft.
+- Submitted.
+- Under Review.
+- Approved.
+- Published.
+- Locked.
+- Rejected.
+- Superseded.
+
+Jangan menggunakan satu status generik untuk semua jenis workflow jika lifecycle-nya berbeda.
+
+---
+
+### 10. ACTUAL TRANSACTION DOMAIN
+
+Rancang tabel untuk:
+- transactions
+- transaction_lines
+- transaction_import_batches
+- transaction_import_rows
+- transaction_sources
+- transaction_mappings
+- transaction_reconciliations
+- transaction_adjustments
+- transaction_reversals
+
+Tentukan apakah data transaksi harus menggunakan header dan detail atau struktur lain yang lebih sesuai.
+
+Pastikan mendukung:
+- Input manual.
+- Excel/CSV import.
+- API integration.
+- External transaction ID.
+- Source system.
+- Transaction date.
+- Posting period.
+- Document number.
+- Account mapping.
+- Department.
+- Cost center.
+- Project.
+- Currency.
+- Exchange rate.
+- Debit/credit atau financial amount sesuai domain.
+- Reconciliation status.
+- Import batch.
+- Duplicate detection.
+
+Bedakan:
+- Original source data.
+- Normalized transaction data.
+- Management adjustment.
+- Reversal.
+- Reconciliation result.
+
+Jangan menyebut data management transaction sebagai jurnal akuntansi resmi jika tidak memiliki kontrol dan karakteristik general ledger.
+
+Tentukan mekanisme koreksi data historis. Jangan menghapus transaksi yang sudah digunakan dalam laporan tanpa mekanisme koreksi yang dapat diaudit.
+
+---
+
+### 11. COMMITMENT DOMAIN
+
+Rancang tabel:
+- commitments
+- commitment_lines
+- commitment_status_history
+- commitment_sources
+- commitment_releases
+
+Data commitment harus dapat berasal dari:
+- Purchase order.
+- Purchase request.
+- Contract.
+- Project commitment.
+- Manual commitment.
+
+Tentukan cara menghitung:
+- Total commitment.
+- Outstanding commitment.
+- Released commitment.
+- Consumed commitment.
+- Available budget.
+
+Pastikan commitment tidak dihitung dua kali ketika actual atas commitment yang sama sudah masuk.
+
+Buat aturan relasi antara commitment dan actual transaction.
+
+---
+
+### 12. FORECAST & SCENARIO DOMAIN
+
+Rancang tabel:
+- forecast_versions
+- forecast_runs
+- forecast_lines
+- forecast_assumptions
+- forecast_drivers
+- scenario_definitions
+- scenario_parameters
+- scenario_results
+- scenario_comparisons
+
+Pastikan mendukung:
+- Rolling forecast.
+- Base scenario.
+- Optimistic scenario.
+- Pessimistic scenario.
+- What-if analysis.
+- Sensitivity analysis.
+- Forecast snapshot.
+- Forecast comparison.
+- Forecast accuracy.
+
+Tentukan apakah forecast hasil perhitungan disimpan sebagai snapshot, dihitung ulang saat dibutuhkan, atau menggunakan kombinasi keduanya.
+
+Sertakan:
+- Formula version.
+- Assumption version.
+- Calculation timestamp.
+- Run ID.
+- User ID.
+- Source data version.
+- Scenario ID.
+
+Pastikan hasil forecast lama dapat direproduksi atau dijelaskan walaupun asumsi terbaru berubah.
+
+---
+
+### 13. APPROVAL & WORKFLOW DOMAIN
+
+Rancang struktur:
+- approval_requests
+- approval_workflows
+- approval_workflow_versions
+- approval_steps
+- approval_assignments
+- approval_actions
+- approval_comments
+- approval_delegations
+
+Tentukan mekanisme:
+- Sequential approval.
+- Parallel approval.
+- Conditional approval.
+- Rejection.
+- Revision request.
+- Delegation.
+- Escalation.
+- Cancellation.
+
+Pastikan approval tidak hanya mengandalkan perubahan status dari frontend.
+
+Perubahan status penting harus dilakukan melalui fungsi database atau backend transaction yang memvalidasi:
+- Current state.
+- Authorized actor.
+- Required approval step.
+- Version.
+- Business rule.
+- Company ownership.
+
+Gunakan optimistic concurrency control atau mekanisme lain untuk mencegah approval ganda dan race condition.
+
+---
+
+### 14. MACROECONOMIC INTELLIGENCE DOMAIN
+
+Rancang tabel:
+- news_sources
+- external_news
+- economic_indicators
+- economic_indicator_observations
+- industry_exposures
+- financial_exposures
+- impact_assessments
+- impact_assessment_factors
+- mitigation_actions
+- intelligence_reviews
+
+Pastikan menyimpan:
+- Source URL.
+- Source name.
+- Publication date.
+- Retrieved date.
+- Event category.
+- Country/region.
+- Industry.
+- Indicator value.
+- Currency/unit.
+- Data source.
+- Assessment methodology.
+- Confidence level.
+- Reviewer.
+- Verification status.
+
+Pisahkan informasi:
+- Sumber berita.
+- Fakta ekonomi.
+- Data indikator.
+- Interpretasi.
+- AI-generated analysis.
+- Human-reviewed conclusion.
+- Mitigation action.
+
+Jangan menyimpan rekomendasi AI sebagai fakta yang telah diverifikasi.
+
+---
+
+### 15. AUDIT & SYSTEM GOVERNANCE DOMAIN
+
+Rancang tabel:
+- audit_logs
+- data_change_history
+- user_activity_logs
+- import_logs
+- integration_logs
+- security_events
+- system_settings
+- notification_events
+
+Tentukan:
+- Actor.
+- Company.
+- Action.
+- Entity type.
+- Entity ID.
+- Before value.
+- After value.
+- Timestamp.
+- Request/correlation ID.
+- Source.
+- Reason.
+- IP/user agent jika sesuai kebijakan privasi dan kebutuhan audit.
+
+Audit log harus dirancang agar tidak mudah dimodifikasi oleh pengguna aplikasi biasa.
+
+Jelaskan strategi retensi dan akses audit.
+
+---
+
+# BAGIAN C — RELATIONSHIP & ERD
+
+### 16. ENTITY RELATIONSHIP DIAGRAM
+
+Buat ERD lengkap menggunakan Mermaid.
+
+Buat diagram terpisah agar mudah dibaca:
+
+1. Organization & Membership.
+2. Financial Master Data.
+3. Budget Management.
+4. Actual Transactions.
+5. Commitment.
+6. Forecast & Scenario.
+7. Approval Workflow.
+8. Industry Template.
+9. Macro Intelligence.
+10. Audit & Governance.
+11. Overall Domain Relationship.
+
+Untuk setiap relasi, jelaskan:
+- One-to-one.
+- One-to-many.
+- Many-to-many.
+- Ownership.
+- Optionality.
+- Referential integrity.
+- Cascade behavior.
+
+Jangan hanya membuat diagram. Sertakan penjelasan relasi dan alasan desainnya.
+
+---
+
+# BAGIAN D — PHYSICAL DATA MODEL
+
+### 17. DATA DICTIONARY
+
+Untuk setiap tabel, berikan:
+
+| Kolom | Penjelasan |
+|---|---|
+| Table name | Nama tabel |
+| Column name | Nama kolom |
+| Data type | Tipe PostgreSQL |
+| Nullable | Ya/tidak |
+| Default | Nilai default |
+| PK/FK | Primary/foreign key |
+| Unique | Aturan uniqueness |
+| Index | Index yang diperlukan |
+| Description | Tujuan kolom |
+| Validation | Aturan validasi |
+| Security | Aturan akses |
+
+Gunakan tipe data secara tepat.
+
+Panduan:
+- UUID untuk primary key yang sesuai.
+- NUMERIC untuk nilai finansial.
+- DATE untuk tanggal transaksi.
+- TIMESTAMPTZ untuk timestamp.
+- TEXT atau VARCHAR sesuai kebutuhan.
+- JSONB untuk konfigurasi yang benar-benar fleksibel.
+- BOOLEAN untuk status biner.
+- ENUM atau lookup table sesuai kebutuhan evolusi status.
+
+Hindari FLOAT/DOUBLE untuk nominal keuangan yang membutuhkan presisi desimal.
+
+Tentukan precision dan scale untuk setiap kolom finansial.
+
+Jangan menggunakan satu kolom nominal tanpa definisi mata uang.
+
+---
+
+### 18. PRIMARY KEY, FOREIGN KEY & CONSTRAINTS
+
+Tentukan:
+- PK strategy.
+- FK strategy.
+- Unique constraints.
+- Check constraints.
+- Not-null constraints.
+- Referential actions.
+- Business integrity constraints.
+
+Perhatikan:
+- Company ownership.
+- Cross-company reference prevention.
+- Fiscal period validity.
+- Budget version uniqueness.
+- Transaction duplicate detection.
+- Valid currency.
+- Valid exchange rate.
+- Valid financial dimensions.
+- Approval sequence integrity.
+
+Untuk tabel yang memiliki `company_id`, pastikan foreign key dan constraint tidak memungkinkan referensi ke entitas perusahaan lain.
+
+Evaluasi composite foreign key seperti `(company_id, referenced_id)` untuk relasi tenant-scoped.
+
+Jelaskan kapan menggunakan:
+- ON DELETE RESTRICT.
+- ON DELETE CASCADE.
+- ON DELETE SET NULL.
+
+Jangan menerapkan CASCADE secara luas pada data keuangan historis.
+
+---
+
+# BAGIAN E — MULTI-TENANT SECURITY & RLS
+
+### 19. TENANT ISOLATION DESIGN
+
+FINOVA menggunakan shared database dan shared schema.
+
+Setiap record tenant-owned harus memiliki ownership yang jelas.
+
+Rancang:
+- Company membership.
+- Company role.
+- Department-level access.
+- Cost-center-level access.
+- Project-level access.
+- Company switching.
+- Platform-level role.
+- Tenant isolation.
+
+Pastikan:
+1. Pengguna hanya dapat mengakses company yang menjadi anggotanya.
+2. Pengguna perusahaan A tidak dapat membaca data perusahaan B.
+3. Pengguna perusahaan A tidak dapat mengubah data perusahaan B.
+4. Relasi antarrecord tidak boleh melintasi company tanpa aturan yang eksplisit.
+5. Perubahan company context dari frontend tidak boleh menjadi dasar otorisasi.
+6. Service role tidak boleh digunakan di browser.
+7. Data administratif platform memiliki kontrol khusus.
+8. Company creation memiliki mekanisme bootstrap yang aman.
+
+### 20. ROLE-BASED ACCESS CONTROL
+
+Implementasikan RBAC.
+
+Role minimum:
+- Platform Super Admin.
+- Company Owner.
+- Company Admin.
+- Executive.
+- CFO.
+- Finance Manager.
+- Financial Controller.
+- Budget Manager.
+- Department Head.
+- Budget Owner.
+- Project Manager.
+- Finance Staff.
+- Data Entry Operator.
+- Reviewer.
+- Approver.
+- Auditor.
+- Read Only.
+
+Tentukan apakah role dapat berupa:
+- System-defined role.
+- Company-defined role.
+- Permission-based assignment.
+
+Buat permission catalog seperti:
+- company.read
+- company.update
+- member.invite
+- member.manage
+- budget.read
+- budget.create
+- budget.update
+- budget.submit
+- budget.approve
+- budget.publish
+- actual.read
+- actual.import
+- actual.adjust
+- forecast.read
+- forecast.create
+- report.export
+- audit.read
+
+Jangan membuat RLS policy berdasarkan asumsi bahwa nama role saja sudah cukup.
+
+Pastikan permission check juga mempertimbangkan company membership dan scope akses.
+
+### 21. ROW LEVEL SECURITY
+
+Buat RLS untuk setiap tabel tenant-owned.
+
+Untuk setiap tabel, dokumentasikan:
+
+| Tabel | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| companies | Rule | Rule | Rule | Rule |
+| budgets | Rule | Rule | Rule | Rule |
+| actuals | Rule | Rule | Rule | Rule |
+
+Buat SQL policy secara eksplisit.
+
+Perhatikan:
+- `USING`.
+- `WITH CHECK`.
+- SELECT policy.
+- INSERT policy.
+- UPDATE policy.
+- DELETE policy.
+- `auth.uid()`.
+- Company membership validation.
+- Role/permission validation.
+
+Penting:
+- Jangan membuat policy terlalu permisif.
+- Jangan mengandalkan `company_id` dari client sebagai bukti kepemilikan.
+- Jangan membuat recursive RLS dependency.
+- Jangan menganggap security definer function otomatis aman.
+- Tentukan `search_path` secara aman pada fungsi `SECURITY DEFINER`.
+- Gunakan schema-qualified references bila diperlukan.
+- Jangan memberikan akses UPDATE kepada semua anggota hanya karena mereka dapat membaca data.
+- Buat aturan khusus untuk approval dan published financial data.
+- Evaluasi `FORCE ROW LEVEL SECURITY` sesuai kebutuhan dan perilaku service role.
+
+Untuk tabel global seperti industry templates, currencies, atau news sources, tentukan apakah read-only authenticated access cukup.
+
+Sertakan alasan setiap policy.
+
+---
+
+# BAGIAN F — DATABASE FUNCTIONS, RPC & TRIGGERS
+
+### 22. DATABASE FUNCTIONS
+
+Identifikasi operasi yang harus dilakukan secara atomik melalui database function atau backend transaction.
+
+Minimal evaluasi:
+
+1. create_company_with_owner.
+2. invite_company_member.
+3. assign_company_role.
+4. create_budget_version.
+5. submit_budget.
+6. approve_budget.
+7. reject_budget.
+8. publish_budget.
+9. lock_budget.
+10. create_budget_revision.
+11. transfer_budget.
+12. import_actual_batch.
+13. validate_actual_batch.
+14. reconcile_actual_batch.
+15. create_commitment.
+16. release_commitment.
+17. create_forecast_run.
+18. save_scenario.
+19. create_impact_assessment.
+20. record_audit_event.
+
+Untuk setiap function, dokumentasikan:
+- Function name.
+- Input parameters.
+- Return type.
+- Authorization requirements.
+- Validation.
+- Transaction boundaries.
+- Error conditions.
+- Side effects.
+- Audit requirements.
+
+Jangan memindahkan seluruh business logic ke trigger.
+
+Gunakan function untuk proses yang memang memerlukan atomicity, consistency, dan kontrol akses terpusat.
+
+### 23. TRIGGERS
+
+Evaluasi trigger untuk:
+- updated_at.
+- Audit event.
+- Version tracking.
+- Immutable record protection.
+- Status transition validation.
+
+Jangan membuat trigger yang menyebabkan side effect tersembunyi dan sulit ditelusuri.
+
+Jelaskan trigger mana yang aman digunakan dan mana yang sebaiknya menjadi explicit service function.
+
+---
+
+# BAGIAN G — INDEXING & PERFORMANCE
+
+### 24. INDEX STRATEGY
+
+Rancang index berdasarkan pola query nyata.
+
+Pertimbangkan:
+- company_id.
+- fiscal_year_id.
+- fiscal_period_id.
+- account_id.
+- department_id.
+- cost_center_id.
+- project_id.
+- budget_version_id.
+- transaction_date.
+- posting_period.
+- status.
+- created_at.
+
+Gunakan:
+- B-tree.
+- Composite indexes.
+- Partial indexes.
+- GIN untuk JSONB jika benar-benar diperlukan.
+- Unique indexes.
+- Covering indexes jika relevan.
+
+Jangan membuat index untuk setiap kolom secara otomatis.
+
+Untuk setiap index jelaskan:
+- Query yang dilayani.
+- Perkiraan manfaat.
+- Trade-off write performance.
+- Potensi redundant index.
+
+Rancang strategi pagination dan query untuk dataset besar.
+
+### 25. REPORTING PERFORMANCE
+
+FINOVA membutuhkan management reporting yang dapat mengolah data dari berbagai dimensi.
+
+Evaluasi:
+- SQL views.
+- Materialized views.
+- Aggregation tables.
+- Precomputed snapshots.
+- Scheduled refresh.
+- Incremental aggregation.
+
+Tentukan strategi untuk:
+- Management P&L.
+- Budget versus actual.
+- Variance analysis.
+- Cash flow.
+- Department performance.
+- Project profitability.
+- Consolidated reporting.
+
+Pastikan setiap agregasi dapat ditelusuri ke sumber data.
+
+Jangan menyimpan hasil agregasi sebagai angka final tanpa informasi periode, versi, timestamp, dan source data yang relevan.
+
+---
+
+# BAGIAN H — SEED DATA
+
+### 26. REFERENCE SEED DATA
+
+Buat seed data yang dapat digunakan untuk development dan testing.
+
+Minimal:
+
+#### Reference
+- Currencies.
+- Country codes.
+- Fiscal period configuration.
+- Industry classifications.
+- Financial account categories.
+- Transaction statuses.
+- Approval statuses.
+- Scenario types.
+
+#### Industry templates
+Buat template untuk:
+- Manufacturing.
+- Retail.
+- Wholesale & distribution.
+- F&B.
+- Construction & EPC.
+- Mining.
+- Plantation & agriculture.
+- Logistics.
+- Professional services.
+- Real estate.
+- Hospitality.
+- Healthcare.
+- Education.
+- Livestock & fisheries.
+- SaaS & technology.
+- Energy & utilities.
+- Automotive.
+- Telecommunications.
+- Financial services.
+
+Setiap template harus mempunyai struktur yang konsisten dan dapat diperluas.
+
+#### Development sample company
+Buat data simulasi untuk:
+- Satu grup perusahaan.
+- Minimal dua company.
+- Beberapa branch.
+- Beberapa department.
+- Beberapa cost center.
+- Beberapa project.
+- Chart of accounts.
+- Fiscal periods.
+- Budget versions.
+- Budget lines.
+- Actual transactions.
+- Commitments.
+- Forecast scenarios.
+
+Gunakan data fiktif dan jangan memasukkan informasi perusahaan nyata.
+
+Jangan memasukkan UUID Auth yang diasumsikan tersedia. Jelaskan proses pembuatan user testing melalui Supabase Auth.
+
+Seed harus idempotent atau memiliki strategi agar tidak menimbulkan duplikasi saat dijalankan ulang.
+
+---
+
+# BAGIAN I — MIGRATION IMPLEMENTATION
+
+### 27. SUPABASE MIGRATION STRUCTURE
+
+Buat struktur folder:
+
+```text
+supabase/
+├── config.toml
+├── migrations/
+│   ├── 0001_extensions_and_types.sql
+│   ├── 0002_identity_and_organization.sql
+│   ├── 0003_financial_master_data.sql
+│   ├── 0004_budget_management.sql
+│   ├── 0005_actual_transactions.sql
+│   ├── 0006_commitments.sql
+│   ├── 0007_forecast_and_scenarios.sql
+│   ├── 0008_approval_workflows.sql
+│   ├── 0009_industry_templates.sql
+│   ├── 0010_macro_intelligence.sql
+│   ├── 0011_audit_and_governance.sql
+│   ├── 0012_functions_and_triggers.sql
+│   ├── 0013_indexes.sql
+│   └── 0014_rls_policies.sql
+└── seed/
+    ├── 0001_reference_data.sql
+    ├── 0002_industry_templates.sql
+    └── 0003_development_sample.sql
+```
+
+Struktur dapat disesuaikan jika dependency migration membutuhkan urutan berbeda.
+
+Buat setiap migration:
+- Memiliki tujuan jelas.
+- Dapat dieksekusi sesuai urutan.
+- Tidak bergantung pada perubahan manual yang tidak terdokumentasi.
+- Memiliki rollback consideration.
+- Memiliki komentar untuk bagian kompleks.
+- Tidak menyimpan secret.
+- Tidak menggunakan data produksi dalam seed.
+
+Jangan menaruh seluruh schema dalam satu file SQL besar yang sulit dirawat.
+
+### 28. SQL QUALITY STANDARD
+
+SQL harus:
+- Valid untuk versi PostgreSQL yang digunakan Supabase.
+- Konsisten dalam naming convention.
+- Memiliki FK dan constraints.
+- Memiliki index yang diperlukan.
+- Memiliki RLS yang benar.
+- Memiliki comments untuk objek penting.
+- Tidak mengandung placeholder yang disamarkan sebagai implementasi final.
+- Tidak mengandung policy yang membolehkan semua pengguna melakukan semua tindakan.
+
+Jika terdapat bagian yang masih membutuhkan keputusan, beri komentar `TODO` dan jelaskan konsekuensinya.
+
+---
+
+# BAGIAN J — TESTING & VALIDATION
+
+### 29. DATABASE TESTING
+
+Buat test plan untuk:
+
+#### Schema tests
+- Tabel tersedia.
+- PK valid.
+- FK valid.
+- Unique constraint berfungsi.
+- Check constraint berfungsi.
+- Default value benar.
+- Index tersedia.
+
+#### Business integrity tests
+- Budget tidak boleh menggunakan fiscal period yang tidak valid.
+- Actual harus memiliki company ownership yang valid.
+- Commitment tidak boleh melebihi aturan yang ditentukan tanpa mekanisme exception.
+- Published budget tidak boleh berubah tanpa revisi.
+- Forecast harus memiliki version dan scenario yang valid.
+- Approval harus mengikuti workflow.
+- Reversal harus dapat ditelusuri ke transaksi asal.
+
+#### Security tests
+- User company A tidak dapat membaca company B.
+- User company A tidak dapat menulis data company B.
+- User tanpa permission tidak dapat melakukan approval.
+- Finance Staff tidak dapat publish budget jika tidak diberi permission.
+- Read Only tidak dapat melakukan mutasi.
+- Pengguna yang sudah dikeluarkan dari perusahaan kehilangan akses.
+- Company context palsu dari frontend tidak memberikan akses.
+- Foreign key lintas perusahaan ditolak.
+
+#### Concurrency tests
+- Approval ganda.
+- Budget revision bersamaan.
+- Duplicate import.
+- Double commitment release.
+- Race condition pada status transition.
+
+### 30. TEST AUTOMATION
+
+Buat strategi pengujian menggunakan:
+- Supabase local development.
+- SQL test scripts.
+- pgTAP jika sesuai.
+- Integration tests.
+- TypeScript test runner untuk pengujian service.
+- CI pipeline.
+
+Sertakan contoh test SQL yang benar-benar dapat dijalankan.
+
+Buat minimal satu skenario pengujian tenant isolation end-to-end.
+
+Jangan hanya menyatakan "RLS sudah aman". Buktikan dengan skenario test.
+
+---
+
+# BAGIAN K — DATA LIFECYCLE & OPERATIONS
+
+### 31. DATA LIFECYCLE
+
+Tentukan kebijakan untuk:
+- Record creation.
+- Record update.
+- Record deletion.
+- Soft delete.
+- Archiving.
+- Period closing.
+- Historical retention.
+- Data correction.
+- Data export.
+- Company deactivation.
+- User removal.
+
+Perhatikan kebutuhan audit dan retensi data keuangan.
+
+### 32. BACKUP & RECOVERY
+
+Rancang:
+- Backup policy.
+- Recovery strategy.
+- Point-in-time recovery readiness.
+- Disaster recovery.
+- Migration backup.
+- Data export.
+- Recovery validation.
+
+Jangan mengasumsikan fitur backup atau retention tertentu tersedia pada semua paket Supabase. Tandai fitur yang bergantung pada plan dan konfigurasi layanan.
+
+### 33. ENVIRONMENT MANAGEMENT
+
+Definisikan:
+- Local.
+- Development.
+- Staging.
+- Production.
+
+Tentukan:
+- Environment variables.
+- Migration process.
+- Seed policy.
+- Access separation.
+- Secret handling.
+- Database promotion.
+- Rollback strategy.
+
+Jangan pernah memasukkan service role key ke frontend atau repository publik.
+
+---
+
+# BAGIAN L — OUTPUT WAJIB
+
+### 34. FORMAT DOKUMENTASI
+
+Susun hasil dengan urutan:
+
+1. Executive Summary.
+2. Input Document Review.
+3. Assumption Register.
+4. Database Design Principles.
+5. Database Architecture.
+6. Schema Organization.
+7. Conceptual Data Model.
+8. Logical Data Model.
+9. Domain Model.
+10. ERD per Domain.
+11. Overall ERD.
+12. Data Dictionary.
+13. Primary Key & Foreign Key Strategy.
+14. Constraint Catalog.
+15. Index Catalog.
+16. Multi-tenant Design.
+17. RBAC Model.
+18. RLS Matrix.
+19. RLS SQL Policies.
+20. Database Functions.
+21. RPC Contracts.
+22. Trigger Specification.
+23. Views and Reporting Strategy.
+24. Seed Data Strategy.
+25. Migration Structure.
+26. Complete SQL Migration Files.
+27. Test Plan.
+28. SQL Test Scripts.
+29. Security Test Results or Expected Results.
+30. Performance Strategy.
+31. Backup & Recovery Strategy.
+32. Deployment Procedure.
+33. Risk Register.
+34. Decision Log.
+35. Open Questions.
+36. Definition of Done.
+37. Input untuk Tahap 6.
+
+---
+
+# BAGIAN M — ATURAN IMPLEMENTASI
+
+### 35. ATURAN WAJIB
+
+1. Jangan membuat schema hanya berdasarkan nama menu UI.
+2. Jangan mengabaikan business rules dari Tahap 2.
+3. Jangan mengabaikan role matrix dari Tahap 3.
+4. Jangan membuat tabel tenant-owned tanpa aturan ownership yang jelas.
+5. Jangan menganggap RLS menggantikan validasi business logic.
+6. Jangan menganggap menyembunyikan tombol di frontend sebagai security.
+7. Jangan menggunakan service role key di browser.
+8. Jangan memberikan write permission secara luas kepada semua anggota company.
+9. Jangan membuat approval hanya melalui update status langsung dari frontend.
+10. Jangan menghapus data keuangan historis tanpa audit dan kebijakan.
+11. Jangan memakai FLOAT untuk perhitungan nominal finansial yang membutuhkan presisi.
+12. Jangan menganggap semua mata uang memiliki dua angka desimal.
+13. Jangan membuat relasi lintas company tanpa desain konsolidasi yang eksplisit.
+14. Jangan mengandalkan trigger untuk seluruh proses bisnis.
+15. Jangan membuat materialized view tanpa strategi refresh.
+16. Jangan membuat index tanpa alasan query.
+17. Jangan memasukkan data sensitif dalam seed.
+18. Jangan mengklaim SQL sudah diuji jika belum dieksekusi.
+19. Jangan mengklaim RLS aman tanpa security test.
+20. Jangan menampilkan pseudo-code seolah-olah migration SQL lengkap.
+
+---
+
+# BAGIAN N — SELF REVIEW
+
+### 36. DATABASE ARCHITECTURE REVIEW
+
+Sebelum menyerahkan hasil, lakukan review:
+
+#### Data model
+- Apakah seluruh domain FINOVA telah tercakup?
+- Apakah relasi antartabel konsisten?
+- Apakah data dapat ditelusuri?
+- Apakah financial dimensions memadai?
+- Apakah model dapat mendukung semua industry templates?
+
+#### Multi-company
+- Apakah seluruh data tenant terisolasi?
+- Apakah relasi lintas company dicegah?
+- Apakah company switching aman?
+- Apakah consolidated reporting dapat dilakukan secara terkendali?
+
+#### Financial integrity
+- Apakah nominal memiliki currency?
+- Apakah period valid?
+- Apakah published budget terlindungi?
+- Apakah actual dapat direkonsiliasi?
+- Apakah commitment dan actual tidak dihitung ganda?
+- Apakah forecast dapat direproduksi?
+
+#### Security
+- Apakah setiap tabel memiliki RLS sesuai kebutuhan?
+- Apakah INSERT, UPDATE, DELETE dibatasi?
+- Apakah fungsi SECURITY DEFINER aman?
+- Apakah audit log terlindungi?
+- Apakah role dan permission dapat diuji?
+
+#### Performance
+- Apakah index sesuai query?
+- Apakah laporan besar membutuhkan pre-aggregation?
+- Apakah pagination memadai?
+- Apakah ada query yang berpotensi menjadi bottleneck?
+
+#### Operations
+- Apakah migration dapat dijalankan berurutan?
+- Apakah seed aman dijalankan ulang?
+- Apakah deployment dapat direproduksi?
+- Apakah rollback dan recovery telah dipertimbangkan?
+
+Tuliskan temuan, tingkat risiko, dan tindakan koreksi.
+
+---
+
+# BAGIAN O — DEFINITION OF DONE
+
+### 37. TAHAP 5 DINYATAKAN SELESAI JIKA:
+
+- [ ] Seluruh domain data utama FINOVA telah dimodelkan.
+- [ ] ERD telah tersedia.
+- [ ] Data dictionary telah tersedia.
+- [ ] PK, FK, unique, dan check constraints telah didefinisikan.
+- [ ] Tenant isolation telah dirancang.
+- [ ] RBAC telah dirancang.
+- [ ] RLS matrix tersedia.
+- [ ] SQL RLS policies tersedia.
+- [ ] Database functions dan RPC telah dispesifikasikan.
+- [ ] Trigger telah didefinisikan.
+- [ ] Index strategy telah tersedia.
+- [ ] Reporting data strategy telah tersedia.
+- [ ] Seed data telah disiapkan.
+- [ ] Migration files telah disiapkan.
+- [ ] Database tests telah disiapkan.
+- [ ] Tenant isolation tests telah disiapkan.
+- [ ] Concurrency risks telah dianalisis.
+- [ ] Backup dan recovery strategy telah disiapkan.
+- [ ] Deployment procedure telah terdokumentasi.
+- [ ] Seluruh keputusan penting telah tercatat.
+
+Bedakan status:
+- Designed.
+- SQL generated.
+- Executed successfully.
+- Tested.
+- Security verified.
+
+Jangan menyamakan migration yang baru ditulis dengan migration yang telah berhasil dieksekusi dan diuji.
+
+---
+
+# BAGIAN P — INSTRUKSI AKHIR
+
+Mulai kerjakan:
+
+**FINOVA — DATABASE ARCHITECTURE, POSTGRESQL & SUPABASE IMPLEMENTATION — TAHAP 5**
+
+Bekerjalah secara mendalam, sistematis, dan profesional.
+
+Utamakan integritas data, keamanan multi-company, konsistensi finansial, dan kemudahan pengembangan jangka panjang.
+
+Hasil akhir harus dapat digunakan oleh database engineer untuk membangun database FINOVA dan oleh backend engineer untuk mengintegrasikannya dengan Next.js.
+
+Jika hasil terlalu panjang, pecah menjadi beberapa bagian dan pertahankan penomoran serta konsistensi antarbagian.
+
+Jika lingkungan eksekusi tersedia:
+- Jalankan migration di Supabase local.
+- Periksa error.
+- Jalankan test.
+- Perbaiki SQL yang gagal.
+- Laporkan hasil eksekusi sebenarnya.
+
+Jika lingkungan eksekusi tidak tersedia:
+- Berikan file SQL lengkap.
+- Berikan instruksi menjalankannya.
+- Berikan test scripts.
+- Tandai dengan jelas bagian yang belum dieksekusi.
+
+**Jangan mulai Tahap 6 sebelum desain database, migration, RLS, dan test plan Tahap 5 selesai ditinjau dan disetujui.**

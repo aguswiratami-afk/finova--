@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --finova-brand: #0f2942;
+    --finova-brand-hover: #163a5c;
+    --finova-canvas: #f8fafc;
+    --finova-surface: #ffffff;
+    --finova-border: #e2e8f0;
+    --finova-text: #0f172a;
+    --finova-muted: #64748b;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .dark {
+    --finova-brand: #38bdf8;
+    --finova-brand-hover: #7dd3fc;
+    --finova-canvas: #020617;
+    --finova-surface: #0f172a;
+    --finova-border: #1e293b;
+    --finova-text: #f1f5f9;
+    --finova-muted: #94a3b8;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--finova-canvas);
+    color: var(--finova-text);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

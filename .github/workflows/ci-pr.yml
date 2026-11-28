@@ -1,0 +1,97 @@
+name: FINOVA CI — Pull Request Quality & Security Gate
+
+on:
+  pull_request:
+    branches: [main, staging]
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Typecheck, Unit/Integration Tests, Build & Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Bun for lockfile audit
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Run Vitest unit & integration suite
+        run: npm test
+
+      - name: Verify production Vite build
+        run: npm run build
+
+      - name: Dependency vulnerability scan
+        run: bun audit
+
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  postgres-migrations-and-rls:
+    name: PostgreSQL Migration & RLS Isolation Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: supabase/postgres:15.6.1.143
+        env:
+          POSTGRES_PASSWORD: postgres_ci_only_password
+          POSTGRES_DB: finova_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d finova_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Execute ordered schema migrations (0001..0016)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres_ci_only_password@127.0.0.1:5432/finova_ci
+        run: bash scripts/ops/db-migrate.sh
+
+      - name: Load reference seeds (permissions & industry templates)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres_ci_only_password@127.0.0.1:5432/finova_ci
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed/0001_reference_data.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/seed/0002_industry_templates.sql
+
+      - name: Execute PostgreSQL RLS, SoD & precision test suite
+        env:
+          DATABASE_URL: postgresql://postgres:postgres_ci_only_password@127.0.0.1:5432/finova_ci
+        run: bash scripts/ops/db-verify-rls.sh

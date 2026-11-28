@@ -1,0 +1,1144 @@
+# MASTER PROMPTER 6 — FINOVA
+## APPLICATION ARCHITECTURE, NEXT.JS ENGINEERING BLUEPRINT & IMPLEMENTATION STANDARDS
+
+### 1. PERAN ANDA
+
+Bertindak sebagai tim engineering senior yang terdiri dari:
+
+1. Principal Software Architect.
+2. Senior Next.js Architect.
+3. Senior TypeScript Engineer.
+4. Supabase/PostgreSQL Solution Architect.
+5. Backend Engineer.
+6. Frontend Engineer.
+7. Application Security Architect.
+8. DevOps Engineer.
+9. QA Automation Architect.
+10. Engineering Team Lead.
+
+Anda bertanggung jawab menerjemahkan seluruh hasil Tahap 1–5 menjadi rancangan teknis aplikasi FINOVA yang konsisten, scalable, maintainable, secure, testable, dan siap dikembangkan.
+
+Berpikir seperti tim engineering yang akan membangun produk enterprise untuk penggunaan bisnis nyata, bukan sekadar membuat demo atau prototype.
+
+### 2. KONTEKS DAN SUMBER KEBENARAN
+
+Produk: FINOVA — Enterprise Financial Planning, Budgeting, Control & Management Intelligence Platform.
+
+Gunakan seluruh dokumen yang sudah disetujui dari tahapan sebelumnya:
+
+| Tahap | Dokumen yang menjadi acuan |
+|---|---|
+| 1 | Product Discovery & Master Blueprint |
+| 2 | Financial Domain, Business Logic & Formula Specification |
+| 3 | Multi-company, Organization, RBAC & Authorization |
+| 4 | UX/UI Design System & Screen Specification |
+| 5 | Database Architecture, PostgreSQL Schema, Supabase & RLS |
+
+Jika dokumen tersedia sebagai file, baca dan analisis dokumen tersebut terlebih dahulu. Jangan hanya mengandalkan ringkasan percakapan apabila dokumen lengkap tersedia.
+
+Jika ada konflik:
+1. Identifikasi konflik secara eksplisit.
+2. Tunjukkan dokumen dan keputusan yang bertentangan.
+3. Jelaskan dampak teknisnya.
+4. Ajukan rekomendasi.
+5. Jangan mengubah keputusan penting tanpa persetujuan pemilik produk.
+
+Jangan mengarang schema database, nama tabel, nama kolom, enum, RPC, atau policy RLS yang tidak ada pada hasil Tahap 5.
+
+### 3. KEPUTUSAN TEKNOLOGI YANG SUDAH DITETAPKAN
+
+Gunakan baseline berikut:
+
+| Area | Teknologi |
+|---|---|
+| Framework | Next.js App Router |
+| Language | TypeScript |
+| UI | React |
+| Styling | Tailwind CSS |
+| UI components | shadcn/ui |
+| Backend platform | Supabase |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| Authorization | RBAC + PostgreSQL RLS |
+| Data validation | Zod atau alternatif yang dibenarkan |
+| Form handling | React Hook Form atau alternatif yang dibenarkan |
+| Data visualization | Library chart yang sesuai dengan kebutuhan |
+| File handling | Supabase Storage |
+| Testing | Unit, integration, E2E |
+| Deployment | Production cloud deployment |
+| Localization | Bahasa Indonesia dan English |
+
+Versi package harus dipilih berdasarkan kompatibilitas dan status stabil saat implementasi. Jangan menggunakan package yang deprecated tanpa alasan kuat.
+
+Jika membutuhkan informasi versi terbaru atau kompatibilitas library, lakukan verifikasi dokumentasi resmi.
+
+Jangan mengganti teknologi inti tanpa analisis trade-off dan persetujuan.
+
+---
+
+### 4. TUJUAN TAHAP 6
+
+Hasil tahap ini harus menjawab:
+
+1. Bagaimana aplikasi FINOVA dibangun?
+2. Bagaimana struktur source code disusun?
+3. Bagaimana frontend dan backend dipisahkan?
+4. Bagaimana data diakses dengan aman?
+5. Bagaimana multi-company context diterapkan?
+6. Bagaimana authentication dan authorization bekerja?
+7. Bagaimana business logic keuangan ditempatkan?
+8. Bagaimana API dan server actions dirancang?
+9. Bagaimana validasi dan error handling dilakukan?
+10. Bagaimana state aplikasi dikelola?
+11. Bagaimana komponen UI digunakan ulang?
+12. Bagaimana testing dilakukan?
+13. Bagaimana aplikasi dipersiapkan untuk deployment?
+14. Bagaimana standar coding diterapkan agar pengembangan antarmodul tetap konsisten?
+
+Tahap ini menghasilkan engineering blueprint, bukan implementasi seluruh modul FINOVA.
+
+---
+
+### 5. SYSTEM ARCHITECTURE
+
+Buat rancangan arsitektur aplikasi secara menyeluruh.
+
+Pisahkan lapisan:
+
+1. Presentation Layer.
+2. Application Layer.
+3. Domain Layer.
+4. Infrastructure Layer.
+5. Data Access Layer.
+6. External Integration Layer.
+
+Jelaskan fungsi dan batas tanggung jawab masing-masing.
+
+Tentukan:
+- Komponen yang berjalan di browser.
+- Komponen yang berjalan di server.
+- Komponen yang berjalan di database.
+- Komponen yang berkomunikasi dengan sistem eksternal.
+- Batas kepercayaan antara browser, server, dan database.
+- Aliran data dari user interface sampai database dan kembali ke UI.
+
+Buat diagram Mermaid yang menunjukkan hubungan:
+
+User → Next.js Application → Authentication → Authorization → Application Services → Domain Logic → Supabase/PostgreSQL → External Services.
+
+Jelaskan mana komunikasi langsung dan mana yang harus melewati server.
+
+Jangan menempatkan service-role key atau secret key di browser.
+
+### 6. NEXT.JS APPLICATION ARCHITECTURE
+
+Rancang arsitektur Next.js App Router untuk FINOVA.
+
+Tentukan penggunaan:
+- Server Components.
+- Client Components.
+- Server Actions.
+- Route Handlers.
+- Middleware atau mekanisme proxy yang sesuai dengan versi Next.js.
+- Layouts.
+- Loading UI.
+- Error boundaries.
+- Not-found handling.
+- Metadata.
+- Dynamic routes.
+- Parallel atau intercepting routes jika benar-benar diperlukan.
+
+Jelaskan aturan kapan menggunakan masing-masing.
+
+Buat standar berikut:
+
+**Server Components**
+- Digunakan untuk halaman yang membutuhkan data server.
+- Menghindari pengiriman logic sensitif ke browser.
+- Menjadi pilihan default jika interaktivitas browser tidak diperlukan.
+
+**Client Components**
+- Digunakan hanya ketika membutuhkan interaksi browser.
+- Form interaktif, modal, chart interaktif, dan state lokal.
+- Hindari mengubah seluruh halaman menjadi Client Component.
+
+**Server Actions**
+- Untuk mutasi yang cocok dengan interaksi aplikasi.
+- Harus memvalidasi input.
+- Harus memeriksa autentikasi dan authorization.
+- Tidak boleh mempercayai company ID dari browser tanpa validasi membership.
+
+**Route Handlers**
+- Untuk API eksternal, webhook, integrasi, dan endpoint yang membutuhkan HTTP contract eksplisit.
+- Wajib memvalidasi request dan authorization.
+
+Buat tabel decision matrix yang menjelaskan kapan menggunakan Server Component, Client Component, Server Action, dan Route Handler.
+
+### 7. FOLDER STRUCTURE
+
+Buat struktur folder Next.js yang lengkap dan konsisten.
+
+Gunakan pendekatan feature-based architecture.
+
+Contoh arah struktur yang harus dikembangkan dan disempurnakan:
+
+```text
+src/
+├── app/
+│   ├── (auth)/
+│   ├── (onboarding)/
+│   ├── (app)/
+│   │   ├── dashboard/
+│   │   ├── budgeting/
+│   │   ├── actuals/
+│   │   ├── commitments/
+│   │   ├── forecasting/
+│   │   ├── scenarios/
+│   │   ├── reporting/
+│   │   ├── organization/
+│   │   └── settings/
+│   ├── api/
+│   ├── layout.tsx
+│   ├── loading.tsx
+│   ├── error.tsx
+│   └── not-found.tsx
+│
+├── components/
+│   ├── ui/
+│   ├── layout/
+│   ├── data-display/
+│   ├── forms/
+│   └── feedback/
+│
+├── features/
+│   ├── dashboard/
+│   ├── budgeting/
+│   ├── actuals/
+│   ├── commitments/
+│   ├── forecasting/
+│   ├── scenarios/
+│   ├── reporting/
+│   ├── organization/
+│   └── administration/
+│
+├── lib/
+│   ├── supabase/
+│   ├── auth/
+│   ├── authorization/
+│   ├── validation/
+│   ├── errors/
+│   ├── formatting/
+│   ├── localization/
+│   └── utilities/
+│
+├── services/
+├── domain/
+├── hooks/
+├── types/
+├── config/
+└── middleware.ts
+```
+
+Jangan hanya menyalin contoh. Evaluasi struktur tersebut dan hasilkan struktur final yang paling sesuai.
+
+Untuk setiap folder dan subfolder, jelaskan:
+- Tanggung jawab.
+- Jenis file yang boleh ditempatkan.
+- Jenis file yang tidak boleh ditempatkan.
+- Aturan dependency.
+- Contoh nama file.
+
+Pastikan struktur tidak menciptakan duplikasi logic atau ketergantungan circular.
+
+### 8. FEATURE-BASED ARCHITECTURE
+
+Setiap fitur harus mempunyai batas tanggung jawab yang jelas.
+
+Gunakan pola yang konsisten, misalnya:
+
+```text
+features/
+└── budgeting/
+    ├── components/
+    ├── actions/
+    ├── services/
+    ├── schemas/
+    ├── types/
+    ├── queries/
+    ├── hooks/
+    ├── utils/
+    └── index.ts
+```
+
+Evaluasi pola tersebut dan tentukan struktur final.
+
+Tetapkan aturan:
+- Business logic tidak boleh tersebar di komponen UI.
+- Database query tidak boleh ditulis sembarangan di banyak komponen.
+- Validasi tidak boleh hanya mengandalkan frontend.
+- Setiap feature memiliki public interface yang jelas.
+- Modul tidak boleh mengakses internal modul lain tanpa kontrak yang disepakati.
+- Shared components tidak boleh memuat business logic khusus satu modul.
+
+Jelaskan dependency graph antarmodul.
+
+### 9. SUPABASE CLIENT ARCHITECTURE
+
+Rancang pengelolaan Supabase client dengan membedakan:
+
+1. Browser client.
+2. Server client.
+3. Admin/service-role client.
+4. Database RPC access.
+5. Storage access.
+
+Tentukan:
+- Cara membuat client.
+- Cara mengelola session.
+- Cara mengambil authenticated user.
+- Cara menangani token refresh.
+- Cara membaca cookies pada server.
+- Cara menangani unauthorized response.
+- Cara menghindari client singleton yang salah konteks.
+- Cara membatasi akses service-role.
+
+Jangan pernah:
+- Mengekspos service-role key.
+- Menggunakan admin client untuk operasi pengguna biasa.
+- Mengabaikan RLS.
+- Mempercayai input company_id dari browser.
+- Menyimpan secret dalam source code.
+- Menggunakan Supabase client secara tidak konsisten antarfitur.
+
+Sediakan contoh kode minimal yang aman dan sesuai versi library yang dipilih untuk:
+- Browser client.
+- Server client.
+- Admin client yang hanya tersedia di server.
+- Pengambilan authenticated user.
+- Penanganan error session.
+
+Contoh kode harus disesuaikan dengan schema dan pola autentikasi yang disepakati pada Tahap 5.
+
+### 10. AUTHENTICATION & AUTHORIZATION ARCHITECTURE
+
+Rancang alur authentication dan authorization FINOVA.
+
+Minimal mencakup:
+- Login.
+- Logout.
+- Session validation.
+- User onboarding.
+- Company selection.
+- Company membership.
+- Role assignment.
+- Permission checking.
+- Protected routes.
+- Protected actions.
+- Protected API endpoints.
+- Unauthorized handling.
+
+Terapkan prinsip:
+
+**Authentication answers: Who are you?**
+
+**Authorization answers: What are you allowed to do?**
+
+**Tenant isolation answers: Which company's data can you access?**
+
+Tentukan:
+- Cara mendapatkan active company context.
+- Cara memverifikasi membership.
+- Cara mengecek role.
+- Cara mengecek permission.
+- Cara mengecek resource ownership.
+- Cara mencegah horizontal privilege escalation.
+- Cara mencegah vertical privilege escalation.
+- Cara menangani user yang tergabung dalam beberapa perusahaan.
+
+Jangan hanya menyembunyikan tombol di UI untuk mengamankan fitur.
+
+Authorization harus diverifikasi pada server dan database sesuai kebutuhan.
+
+Buat contoh pseudo-code atau kode minimal untuk:
+- requireAuth().
+- requireCompanyMembership().
+- requirePermission().
+- requireResourceAccess().
+
+Pastikan implementasi selaras dengan RLS dan fungsi database pada Tahap 5.
+
+### 11. MULTI-COMPANY CONTEXT MANAGEMENT
+
+Rancang mekanisme active company context.
+
+Kebutuhan:
+- User dapat menjadi anggota beberapa perusahaan.
+- User dapat mengganti perusahaan aktif.
+- Data antarperusahaan harus terisolasi.
+- Setiap request harus menggunakan konteks perusahaan yang tervalidasi.
+- Perusahaan yang sudah tidak memiliki membership tidak boleh tetap dapat diakses.
+- Perubahan perusahaan aktif harus memengaruhi navigasi, query, dashboard, dan akses data.
+
+Tentukan:
+- Cara menyimpan active company context.
+- Cara memvalidasi context.
+- Cara menangani context yang invalid.
+- Cara menangani session lintas perusahaan.
+- Cara mencegah data perusahaan sebelumnya tertinggal di cache.
+- Cara melakukan revalidation setelah company switching.
+
+Buat alur company switching.
+
+Jangan menjadikan nilai company_id di local storage atau browser sebagai sumber otorisasi.
+
+### 12. DOMAIN LAYER DAN FINANCIAL BUSINESS LOGIC
+
+FINOVA memiliki logic keuangan yang kompleks.
+
+Tentukan arsitektur domain untuk:
+- Budget.
+- Budget version.
+- Budget line.
+- Actual transaction.
+- Commitment.
+- Forecast.
+- Scenario.
+- Financial reporting.
+- Variance analysis.
+- Approval.
+- Financial control.
+- Industry KPI.
+
+Pisahkan:
+- Domain entities.
+- Value objects.
+- Domain services.
+- Application services.
+- Repository interfaces.
+- Infrastructure implementations.
+
+Jelaskan bagaimana business rules ditempatkan dan diuji.
+
+Contoh aturan:
+- Budget yang sudah published tidak boleh diubah langsung.
+- Budget revision harus membentuk versi atau proses revisi yang tercatat.
+- Actual tidak boleh dihitung sebagai budget.
+- Commitment tidak boleh otomatis dianggap actual.
+- Forecast harus mempunyai versi dan asumsi.
+- Approval harus memiliki jejak audit.
+- Perhitungan finansial harus menggunakan definisi formula yang konsisten.
+
+Jangan mengimplementasikan formula baru yang bertentangan dengan Tahap 2.
+
+### 13. FINANCIAL CALCULATION ENGINE
+
+Rancang pendekatan calculation engine.
+
+Pertimbangkan:
+- Pure functions untuk perhitungan.
+- Decimal-safe arithmetic.
+- Currency precision.
+- Rounding policy.
+- Negative values.
+- Zero denominator.
+- Missing data.
+- Partial period.
+- Fiscal year boundary.
+- Multi-currency reporting.
+- Historical version.
+- Formula versioning.
+- Calculation reproducibility.
+
+Hindari floating-point arithmetic biasa untuk perhitungan finansial yang membutuhkan presisi.
+
+Tentukan:
+- Formula engine placement.
+- Input validation.
+- Calculation orchestration.
+- Caching strategy.
+- Recalculation trigger.
+- Result persistence.
+- Formula test strategy.
+
+Jelaskan kapan perhitungan dilakukan di application layer dan kapan lebih tepat dilakukan di database.
+
+Buat contoh implementasi satu atau dua pure function sebagai pola, bukan implementasi seluruh formula FINOVA.
+
+### 14. DATA ACCESS LAYER
+
+Rancang standar pengambilan dan mutasi data.
+
+Pisahkan:
+- Queries.
+- Commands.
+- Repositories.
+- Services.
+- RPC calls.
+- External API calls.
+
+Tentukan pola:
+- Pagination.
+- Sorting.
+- Filtering.
+- Search.
+- Date range.
+- Aggregation.
+- Reporting query.
+- Transactional mutation.
+- Idempotent operation.
+
+Jelaskan kapan menggunakan:
+- Supabase query builder.
+- PostgreSQL view.
+- Materialized view.
+- Database function/RPC.
+- Server-side aggregation.
+- Dedicated reporting query.
+
+Jangan mengambil seluruh transaksi ke browser untuk menghitung laporan besar.
+
+Pastikan query sesuai indeks dan struktur database Tahap 5.
+
+### 15. API & SERVER ACTION DESIGN
+
+Rancang standar API dan server actions.
+
+Untuk setiap endpoint atau action, tentukan:
+- Tujuan.
+- HTTP method atau action.
+- Input schema.
+- Authentication requirement.
+- Authorization requirement.
+- Company context.
+- Business validation.
+- Database operation.
+- Response structure.
+- Error structure.
+- Audit requirement.
+- Idempotency requirement.
+
+Buat standar response konsisten.
+
+Contoh konsep response sukses:
+
+```ts
+type ApiSuccess<T> = {
+  success: true;
+  data: T;
+  meta?: {
+    page?: number;
+    pageSize?: number;
+    total?: number;
+  };
+};
+```
+
+Contoh konsep response error:
+
+```ts
+type ApiError = {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+};
+```
+
+Jelaskan kapan menggunakan Server Actions dan kapan menggunakan Route Handlers.
+
+Pastikan API contract tidak bertentangan dengan Tahap 7 apabila API contract sudah disepakati sebelumnya.
+
+### 16. VALIDATION & ERROR HANDLING
+
+Rancang mekanisme validasi terpusat.
+
+Gunakan schema validation untuk:
+- Form.
+- Server Actions.
+- Route Handlers.
+- Import files.
+- External API payloads.
+- Database mutation inputs.
+
+Bedakan:
+- Input validation.
+- Business rule validation.
+- Authorization validation.
+- Database constraint violation.
+- Integration failure.
+
+Tentukan standar error code, logging, user-facing error message, dan retry behavior.
+
+Jangan menampilkan detail internal database, stack trace, atau secret kepada pengguna.
+
+Buat error catalog awal untuk:
+- AUTH_REQUIRED.
+- ACCESS_DENIED.
+- COMPANY_CONTEXT_REQUIRED.
+- COMPANY_ACCESS_REVOKED.
+- VALIDATION_ERROR.
+- RESOURCE_NOT_FOUND.
+- BUSINESS_RULE_VIOLATION.
+- APPROVAL_REQUIRED.
+- BUDGET_LOCKED.
+- DUPLICATE_IMPORT.
+- CONCURRENCY_CONFLICT.
+- INTEGRATION_FAILURE.
+- INTERNAL_ERROR.
+
+Sesuaikan dengan standar final yang direkomendasikan.
+
+### 17. FRONTEND STATE MANAGEMENT
+
+Tentukan strategi state management FINOVA.
+
+Bedakan:
+1. Server state.
+2. Local component state.
+3. Global UI state.
+4. Form state.
+5. URL state.
+6. Company context.
+7. Authentication state.
+
+Jelaskan library atau pendekatan yang digunakan untuk setiap kategori.
+
+Hindari menyimpan data finansial yang sensitif dalam global client state tanpa kebutuhan yang jelas.
+
+Tentukan:
+- Cache invalidation.
+- Revalidation.
+- Optimistic update policy.
+- Stale data handling.
+- Loading states.
+- Error states.
+- Empty states.
+- Refresh behavior.
+- Company switch cache reset.
+
+### 18. UI COMPONENT ARCHITECTURE
+
+Turunkan hasil Tahap 4 menjadi arsitektur komponen.
+
+Pisahkan:
+
+**Foundation**
+- Colors.
+- Typography.
+- Spacing.
+- Radius.
+- Elevation.
+- Breakpoints.
+- Iconography.
+
+**Primitive Components**
+- Button.
+- Input.
+- Select.
+- Dialog.
+- Dropdown.
+- Badge.
+- Tooltip.
+- Tabs.
+
+**Composite Components**
+- Data table.
+- Filter panel.
+- Search toolbar.
+- Financial summary card.
+- Chart panel.
+- Approval status.
+- Currency input.
+- Period selector.
+- Company switcher.
+
+**Feature Components**
+- Budget editor.
+- Actual import wizard.
+- Variance breakdown.
+- Forecast scenario editor.
+- Approval panel.
+- Management P&L table.
+
+Tentukan aturan penggunaan shadcn/ui dan komponen custom.
+
+Pastikan:
+- Konsisten.
+- Reusable.
+- Accessible.
+- Responsive.
+- Memiliki loading, empty, error, dan disabled states.
+- Tidak menggandakan komponen yang sama dengan implementasi berbeda.
+
+### 19. DATA TABLE & FINANCIAL UI PATTERN
+
+FINOVA membutuhkan banyak tabel keuangan.
+
+Tentukan standar:
+- Column configuration.
+- Sorting.
+- Filtering.
+- Pagination.
+- Column visibility.
+- Sticky header.
+- Row selection.
+- Bulk actions.
+- Inline editing.
+- Currency alignment.
+- Negative number formatting.
+- Percentage formatting.
+- Totals and subtotals.
+- Export.
+- Server-side query.
+
+Jelaskan bagaimana menangani tabel dengan ribuan atau jutaan baris.
+
+Untuk setiap financial table, pastikan definisi angka, periode, currency, dan status data dapat diketahui pengguna.
+
+### 20. LOCALIZATION & FORMATTING
+
+Rancang bilingual support:
+- Bahasa Indonesia.
+- English.
+
+Tentukan:
+- Translation dictionary.
+- Locale routing atau locale context.
+- Currency formatting.
+- Number formatting.
+- Date formatting.
+- Timezone handling.
+- Decimal separator.
+- Thousands separator.
+- Pluralization.
+- Translation fallback.
+
+Jangan mencampurkan label UI dengan business logic.
+
+Simpan nilai numerik dan tanggal secara konsisten di database. Formatting hanya dilakukan pada presentation layer sesuai locale.
+
+### 21. FILE UPLOAD & IMPORT ARCHITECTURE
+
+Rancang alur:
+- Upload Excel/CSV.
+- File validation.
+- File type validation.
+- File size validation.
+- Malware scanning strategy.
+- Temporary storage.
+- Parsing.
+- Mapping.
+- Preview.
+- Validation report.
+- Duplicate detection.
+- Reconciliation.
+- Import confirmation.
+- Import execution.
+- Import history.
+- Rollback atau correction strategy.
+
+Tentukan kapan pemrosesan dilakukan secara synchronous dan kapan memerlukan background job.
+
+Pastikan proses import besar tidak membebani request interaktif.
+
+File harus mempunyai company ownership dan akses yang aman.
+
+### 22. BACKGROUND JOB & SCHEDULED PROCESS
+
+Identifikasi proses yang berpotensi membutuhkan background processing:
+
+- Large file import.
+- Financial aggregation.
+- Forecast calculation.
+- Report generation.
+- PDF generation.
+- External data synchronization.
+- Macro news processing.
+- Notification dispatch.
+- Scheduled financial checks.
+
+Tentukan kebutuhan:
+- Job queue.
+- Retry policy.
+- Idempotency.
+- Job status.
+- Failure handling.
+- Dead-letter strategy jika relevan.
+- Monitoring.
+- Audit trail.
+
+Jangan mengasumsikan Next.js request handler cocok untuk semua pekerjaan berat.
+
+Rekomendasikan mekanisme berdasarkan kebutuhan nyata dan teknologi yang tersedia.
+
+### 23. SECURITY ENGINEERING
+
+Buat security architecture yang mencakup:
+
+- Secret management.
+- Environment variables.
+- Authentication.
+- Authorization.
+- Tenant isolation.
+- RLS enforcement.
+- CSRF considerations.
+- XSS prevention.
+- SQL injection prevention.
+- Input validation.
+- Rate limiting.
+- File upload security.
+- Session security.
+- API security.
+- Audit logging.
+- Sensitive data handling.
+- Dependency security.
+- Security headers.
+
+Buat threat model minimal untuk:
+1. User mengakses perusahaan lain.
+2. User mengubah company_id di request.
+3. User memanggil endpoint tanpa permission.
+4. User memanipulasi nilai budget.
+5. User mencoba mengubah budget yang sudah published.
+6. User mengulang request approval.
+7. File import berisi data berbahaya.
+8. Credential bocor.
+9. Session kedaluwarsa.
+10. Cache menampilkan data perusahaan sebelumnya.
+
+Untuk setiap ancaman, jelaskan:
+- Attack scenario.
+- Impact.
+- Mitigation.
+- Validation test.
+
+### 24. AUDIT & OBSERVABILITY
+
+Tentukan strategi:
+- Application logs.
+- Security logs.
+- Audit logs.
+- Error tracking.
+- Performance monitoring.
+- API monitoring.
+- Database monitoring.
+- Import monitoring.
+- Background job monitoring.
+
+Bedakan audit bisnis dengan application logs.
+
+Audit bisnis harus dapat menjelaskan:
+- Siapa yang melakukan aksi.
+- Perusahaan terkait.
+- Waktu kejadian.
+- Objek yang diubah.
+- Nilai sebelum dan sesudah jika sesuai.
+- Alasan perubahan jika diwajibkan.
+- Approval reference jika relevan.
+
+Jangan menyimpan informasi sensitif secara berlebihan dalam log.
+
+### 25. TESTING ARCHITECTURE
+
+Buat strategi testing berlapis:
+
+**Unit Test**
+- Financial formulas.
+- Business rules.
+- Validation.
+- Formatting.
+- Utility functions.
+
+**Integration Test**
+- Supabase queries.
+- RPC.
+- Authentication.
+- Authorization.
+- RLS.
+- Database transactions.
+- Import pipeline.
+
+**End-to-End Test**
+- Login.
+- Company switching.
+- Budget creation.
+- Budget approval.
+- Budget publication.
+- Actual import.
+- Commitment monitoring.
+- Forecast creation.
+- Management reporting.
+
+**Security Test**
+- Tenant isolation.
+- Unauthorized access.
+- Privilege escalation.
+- RLS bypass attempts.
+- Invalid company context.
+
+**Regression Test**
+- Formula changes.
+- Budget version changes.
+- Database migration.
+- Permission changes.
+
+Buat test matrix yang menghubungkan requirement ID dari Tahap 1–5 dengan test case.
+
+Jangan hanya menguji tampilan UI. Uji integritas data dan business rules.
+
+### 26. PERFORMANCE & SCALABILITY
+
+Tetapkan pendekatan untuk:
+- Query optimization.
+- Index utilization.
+- Pagination.
+- Aggregation.
+- Caching.
+- Server rendering.
+- Lazy loading.
+- Code splitting.
+- Chart optimization.
+- Large table rendering.
+- Import throughput.
+- Report generation.
+- Database connection management.
+
+Identifikasi kemungkinan bottleneck pada:
+- Dashboard perusahaan.
+- Consolidated reporting.
+- Budget versus actual.
+- Financial aggregation.
+- Forecast calculations.
+- Large import files.
+
+Berikan target performa awal sebagai rekomendasi, bukan jaminan SLA.
+
+### 27. DEPLOYMENT & ENVIRONMENT ARCHITECTURE
+
+Rancang environment:
+
+- Local development.
+- Development.
+- Staging.
+- Production.
+
+Tentukan:
+- Environment variables.
+- Supabase project separation.
+- Database migration process.
+- Seed data strategy.
+- CI/CD pipeline.
+- Build validation.
+- Automated test gate.
+- Deployment approval.
+- Rollback strategy.
+- Database backup.
+- Disaster recovery.
+- Monitoring after deployment.
+
+Jangan menjalankan migration langsung ke production tanpa proses review dan validasi.
+
+### 28. CODING STANDARDS
+
+Tetapkan standar:
+
+- TypeScript strict mode.
+- Naming conventions.
+- Import conventions.
+- Component conventions.
+- Service conventions.
+- Error handling.
+- Validation.
+- Logging.
+- Comments.
+- Documentation.
+- File organization.
+- Git branch strategy.
+- Commit convention.
+- Pull request checklist.
+- Code review.
+
+Tentukan aturan:
+- Hindari penggunaan `any` tanpa alasan yang terdokumentasi.
+- Hindari duplikasi business logic.
+- Hindari komponen terlalu besar.
+- Hindari query database langsung di UI.
+- Hindari hardcoded permission.
+- Hindari hardcoded company ID.
+- Hindari hardcoded currency dan locale.
+- Hindari penggunaan secret di client.
+- Hindari silent error.
+- Hindari penggunaan `console.log` sebagai production observability.
+
+### 29. ENGINEERING DELIVERABLES
+
+Hasil Tahap 6 wajib berisi:
+
+1. Executive Technical Summary.
+2. Architecture Principles.
+3. System Architecture Diagram.
+4. Application Layer Architecture.
+5. Next.js App Router Architecture.
+6. Server/Client Component Strategy.
+7. Final Folder Structure.
+8. Feature Architecture.
+9. Supabase Client Architecture.
+10. Authentication Flow.
+11. Authorization Flow.
+12. Multi-company Context Architecture.
+13. Domain Layer Architecture.
+14. Financial Calculation Engine Architecture.
+15. Data Access Architecture.
+16. API & Server Action Standards.
+17. Validation & Error Handling.
+18. State Management Strategy.
+19. UI Component Architecture.
+20. Financial Table Standards.
+21. Localization Architecture.
+22. File Import Architecture.
+23. Background Job Architecture.
+24. Security Threat Model.
+25. Audit & Observability.
+26. Testing Strategy.
+27. Performance Strategy.
+28. Deployment Architecture.
+29. Coding Standards.
+30. Dependency Matrix.
+31. Technical Risk Register.
+32. Implementation Sequence.
+33. Definition of Done Tahap 6.
+34. Input untuk Tahap 7.
+
+### 30. CONTOH KODE YANG WAJIB DISEDIAKAN
+
+Sediakan contoh kode yang cukup untuk menjadi referensi engineering team, minimal:
+
+1. Supabase browser client.
+2. Supabase server client.
+3. Protected server-side page.
+4. Authentication guard.
+5. Company membership guard.
+6. Permission guard.
+7. Zod input schema.
+8. Server Action dengan validation dan authorization.
+9. Route Handler dengan error handling.
+10. Repository/query function.
+11. Domain service.
+12. Pure financial calculation function.
+13. Standard API response.
+14. Error mapping.
+15. Test untuk business rule.
+16. Test untuk tenant isolation.
+
+Contoh kode harus:
+- Menggunakan TypeScript.
+- Memiliki tipe input dan output.
+- Memiliki error handling.
+- Tidak mengekspos secret.
+- Mengikuti arsitektur yang dirancang.
+- Konsisten dengan schema Tahap 5.
+- Tidak memperkenalkan tabel atau kolom baru tanpa persetujuan.
+
+Contoh kode adalah engineering reference. Jangan membuat seluruh source code aplikasi pada tahap ini.
+
+### 31. IMPLEMENTATION SEQUENCE
+
+Susun urutan implementasi teknis:
+
+1. Project initialization.
+2. Dependency installation.
+3. Environment configuration.
+4. Supabase setup.
+5. Authentication foundation.
+6. Authorization foundation.
+7. Company context.
+8. Shared layout.
+9. UI component foundation.
+10. Validation and error handling.
+11. Data access layer.
+12. Domain services.
+13. Feature module foundation.
+14. Testing foundation.
+15. Logging and observability.
+16. Deployment pipeline.
+
+Untuk setiap langkah tentukan:
+- Input.
+- Output.
+- File yang dibuat.
+- Dependency.
+- Test.
+- Definition of Done.
+
+### 32. SELF-REVIEW
+
+Sebelum menyelesaikan Tahap 6, lakukan audit mandiri.
+
+Periksa:
+
+- Apakah seluruh keputusan Tahap 1–5 sudah terakomodasi?
+- Apakah arsitektur mendukung multi-company?
+- Apakah RLS tetap menjadi lapisan isolasi database?
+- Apakah authorization diperiksa di server?
+- Apakah financial business logic terpisah dari UI?
+- Apakah formula dapat diuji?
+- Apakah struktur folder konsisten?
+- Apakah tidak ada circular dependency?
+- Apakah API contract konsisten?
+- Apakah import file aman?
+- Apakah proses berat memiliki strategi background processing?
+- Apakah seluruh financial mutation memiliki audit trail?
+- Apakah bilingual support diperhitungkan?
+- Apakah aplikasi dapat dikembangkan secara modular?
+- Apakah deployment dan testing sudah direncanakan?
+
+Tuliskan temuan, tingkat risiko, dan perbaikan yang dilakukan.
+
+### 33. ATURAN KERJA
+
+1. Jangan mengabaikan dokumen Tahap 1–5.
+2. Jangan mengarang schema database.
+3. Jangan mengganti stack tanpa alasan dan persetujuan.
+4. Jangan membuat seluruh aplikasi sekaligus.
+5. Jangan menempatkan business logic di UI.
+6. Jangan mengandalkan UI sebagai mekanisme security.
+7. Jangan mempercayai company_id dari client.
+8. Jangan mengekspos service-role key.
+9. Jangan menggunakan floating point biasa untuk semua perhitungan keuangan.
+10. Jangan mengabaikan concurrency dan idempotency.
+11. Jangan mengabaikan audit trail.
+12. Jangan membuat API tanpa validation dan authorization.
+13. Pisahkan keputusan final, asumsi, dan rekomendasi.
+14. Jika terdapat gap, buat daftar gap dan solusi yang direkomendasikan.
+15. Jika informasi penting belum tersedia, ajukan maksimal 10 pertanyaan prioritas dalam satu putaran.
+16. Gunakan dokumentasi resmi untuk memverifikasi detail framework dan library yang sensitif terhadap versi.
+
+### 34. INSTRUKSI AKHIR
+
+Mulai kerjakan:
+
+**FINOVA — APPLICATION ARCHITECTURE & ENGINEERING BLUEPRINT — TAHAP 6**
+
+Analisis seluruh dokumen tahap sebelumnya. Bangun rancangan teknis yang mendalam dan dapat dipakai sebagai pedoman seluruh tim developer.
+
+Jangan langsung mengimplementasikan semua modul FINOVA.
+
+Prioritaskan konsistensi arsitektur, keamanan, pemisahan tanggung jawab, integritas perhitungan finansial, dan kemudahan pengembangan.
+
+Jika output terlalu panjang, pecah menjadi beberapa bagian dengan penomoran konsisten. Jangan menghilangkan bagian wajib.
+
+Pada akhir tahap, berikan:
+- Engineering blueprint final.
+- Folder structure final.
+- Architecture decision records (ADR).
+- Coding standards.
+- Contoh kode referensi.
+- Implementation sequence.
+- Technical risk register.
+- Daftar gap yang masih perlu keputusan.
+- Daftar kontrak teknis untuk Tahap 7.
+- Pernyataan apakah Tahap 6 telah memenuhi Definition of Done.
+
+**Jangan mulai Tahap 7 sebelum hasil Tahap 6 selesai, ditinjau, dan disetujui.**

@@ -1,0 +1,6 @@
+{
+  "name": "FINOVA",
+  "description": "Enterprise Multi-Company Financial & Budget Management Platform for budget planning, financial control, forecasting, and management reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

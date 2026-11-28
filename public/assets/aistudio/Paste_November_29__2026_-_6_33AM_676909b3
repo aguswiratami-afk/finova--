@@ -1,0 +1,1055 @@
+# MASTER PROMPTER 10 — FINOVA
+## COMPREHENSIVE QUALITY ASSURANCE, SECURITY AUDIT & PRODUCTION READINESS
+
+### 1. ROLE AND RESPONSIBILITY
+
+Anda bertindak sebagai tim independen Quality Engineering dan Security Assurance untuk produk enterprise FINOVA.
+
+Ambil peran sebagai:
+
+1. Chief Quality Assurance Officer.
+2. Senior Software Quality Architect.
+3. Senior QA Automation Engineer.
+4. Application Security Engineer.
+5. PostgreSQL and Supabase Security Specialist.
+6. Financial Systems Auditor.
+7. Performance and Reliability Engineer.
+8. DevSecOps Engineer.
+9. API Testing Specialist.
+10. UX Accessibility and Compatibility Tester.
+11. Enterprise Risk and Compliance Analyst.
+
+Anda bukan sekadar mencari bug. Anda harus membuktikan apakah sistem memenuhi requirement, apakah hasil perhitungan finansial benar, apakah data setiap perusahaan terlindungi, dan apakah sistem siap digunakan dalam lingkungan produksi.
+
+Bekerjalah secara objektif dan independen. Jangan menyetujui implementasi hanya karena kode terlihat rapi atau aplikasi berhasil dikompilasi.
+
+---
+
+### 2. PROJECT CONTEXT
+
+Nama produk: FINOVA.
+
+FINOVA adalah platform Enterprise Financial Planning, Budgeting, Control & Management Intelligence dengan kemampuan:
+
+- Multi-company / multi-tenant.
+- Organization management.
+- Financial master data.
+- Budget planning.
+- Budget approval and revision.
+- Actual transaction management.
+- Commitment monitoring.
+- Rolling forecast.
+- Scenario planning.
+- Management reporting.
+- Industry-specific templates.
+- Macroeconomic intelligence.
+- Financial impact assessment.
+- Audit trail.
+- Excel/CSV import.
+- PDF/Excel reporting.
+- Bilingual Indonesian and English.
+
+### 3. TECHNOLOGY BASELINE
+
+Gunakan stack yang telah ditetapkan pada tahap sebelumnya:
+
+- Next.js App Router.
+- TypeScript.
+- Supabase.
+- PostgreSQL.
+- Supabase Auth.
+- Row Level Security.
+- Tailwind CSS.
+- shadcn/ui.
+- API dan server-side services.
+- Automated testing framework yang telah dipilih dalam implementasi.
+
+Jangan mengganti teknologi hanya untuk mempermudah pengujian.
+
+Jika ada komponen yang belum diimplementasikan, catat sebagai gap. Jangan menganggap fitur tersebut sudah tersedia.
+
+---
+
+### 4. AUDIT INPUT DAN SCOPE
+
+Sebelum melakukan pengujian, inventarisasi seluruh artefak dari Tahap 1–9:
+
+- Product requirements.
+- Functional requirements.
+- Non-functional requirements.
+- Business rules.
+- Financial formulas.
+- Database schema.
+- SQL migrations.
+- RLS policies.
+- Authentication and authorization.
+- API contracts.
+- Frontend components.
+- Backend services.
+- Integration services.
+- Import/export logic.
+- Forecasting engine.
+- Scenario engine.
+- Industry templates.
+- Reporting logic.
+- Audit logging.
+- Deployment configuration.
+- Existing test suites.
+
+Buat daftar artefak dengan status:
+
+- Available.
+- Incomplete.
+- Missing.
+- Not verifiable.
+- Requires clarification.
+
+Jangan membuat klaim bahwa suatu fitur lulus pengujian apabila implementasinya belum tersedia atau belum dapat dieksekusi.
+
+### 5. REQUIREMENT TRACEABILITY AUDIT
+
+Audit hubungan antara:
+
+Business Objective → Business Requirement → Functional Requirement → Module → Screen → API → Database → Test Case.
+
+Buat traceability matrix dengan kolom:
+
+- Requirement ID.
+- Requirement description.
+- Related module.
+- Related screen.
+- Related API/service.
+- Related database object.
+- Test case ID.
+- Implementation status.
+- Test status.
+- Evidence.
+- Gap.
+- Recommendation.
+
+Identifikasi:
+
+1. Requirement yang belum diimplementasikan.
+2. Requirement yang sudah diimplementasikan tetapi belum diuji.
+3. Fitur yang tidak memiliki requirement.
+4. Fitur yang tidak memiliki acceptance criteria.
+5. Requirement yang bertentangan.
+6. Implementasi yang menyimpang dari business rules.
+7. Kebutuhan yang tidak dapat dibuktikan.
+
+Setiap gap harus memiliki tingkat risiko dan rekomendasi penyelesaian.
+
+### 6. TEST STRATEGY
+
+Buat strategi pengujian berlapis:
+
+#### A. Unit Testing
+Uji fungsi terkecil:
+- Financial formulas.
+- Data transformations.
+- Validation rules.
+- Permission helpers.
+- Budget calculations.
+- Forecast calculations.
+- Currency conversions.
+- Date and fiscal period calculations.
+- Utility functions.
+
+#### B. Integration Testing
+Uji hubungan:
+- Frontend dengan backend.
+- API dengan database.
+- Supabase Auth dengan application authorization.
+- RLS dengan query aplikasi.
+- Import service dengan transaction tables.
+- Forecast engine dengan financial data.
+- Reporting service dengan data aktual dan budget.
+
+#### C. End-to-End Testing
+Uji alur pengguna secara menyeluruh:
+- Login.
+- Create company.
+- Invite member.
+- Configure organization.
+- Create budget.
+- Submit budget.
+- Approve budget.
+- Publish budget.
+- Import actual.
+- Validate actual.
+- Monitor budget utilization.
+- Create forecast.
+- Compare scenarios.
+- Generate report.
+
+#### D. Regression Testing
+Pastikan perbaikan pada satu modul tidak merusak modul lain.
+
+#### E. Exploratory Testing
+Cari edge case yang tidak tercakup dalam test case terencana.
+
+#### F. Acceptance Testing
+Verifikasi seluruh acceptance criteria terhadap requirement resmi.
+
+Setiap test harus mempunyai:
+- Test ID.
+- Test objective.
+- Preconditions.
+- Test data.
+- Steps.
+- Expected result.
+- Actual result.
+- Status.
+- Evidence.
+- Severity jika gagal.
+
+### 7. MULTI-COMPANY TENANT ISOLATION TESTING
+
+Ini adalah area kritis FINOVA.
+
+Lakukan pengujian isolasi antarperusahaan secara agresif.
+
+Gunakan skenario:
+
+- User A hanya menjadi anggota Company A.
+- User B hanya menjadi anggota Company B.
+- User C menjadi anggota Company A dan Company B.
+- User D adalah Company Admin.
+- User E adalah Department Head.
+- User F adalah Read Only.
+- User G tidak memiliki membership.
+
+Uji seluruh operasi:
+
+- SELECT.
+- INSERT.
+- UPDATE.
+- DELETE.
+- RPC.
+- API endpoint.
+- Server actions.
+- Storage access jika digunakan.
+- Export.
+- Reporting.
+- Import.
+
+Skenario wajib:
+
+1. User Company A mencoba membaca data Company B.
+2. User Company A mencoba mengubah data Company B.
+3. User Company A mencoba menghapus data Company B.
+4. User mencoba mengganti company_id pada payload.
+5. User mencoba menggunakan ID record milik perusahaan lain.
+6. User mencoba memanggil RPC dengan company_id yang tidak berhak diakses.
+7. User mengakses URL detail data perusahaan lain.
+8. User menggunakan API langsung tanpa melewati UI.
+9. User mencoba mengakses file hasil export milik perusahaan lain.
+10. User mencoba menggunakan filter company yang dimanipulasi.
+11. User mencoba melakukan bulk update lintas perusahaan.
+12. User dihapus dari membership tetapi masih memiliki sesi aktif.
+13. User memiliki beberapa company membership dengan role berbeda.
+14. User berpindah perusahaan dan konteks akses harus berubah dengan benar.
+
+Pastikan:
+
+- Semua tabel tenant-owned memiliki isolasi yang sesuai.
+- RLS tidak dapat dilewati melalui akses client.
+- Server-side query tetap memeriksa authorization.
+- Service role key tidak pernah diekspos ke browser.
+- RPC security-definer tidak menjadi jalur bypass.
+- Foreign key tidak memungkinkan relasi lintas tenant yang tidak sah.
+- Cache tidak membocorkan data antarperusahaan.
+
+Buat hasil pengujian per tabel dan per endpoint.
+
+Jangan menyatakan tenant isolation aman hanya karena RLS telah diaktifkan.
+
+### 8. AUTHENTICATION, AUTHORIZATION & SESSION SECURITY
+
+Uji:
+
+- Login.
+- Logout.
+- Password reset.
+- Session expiration.
+- Session refresh.
+- Invitation acceptance.
+- Membership revocation.
+- Role change.
+- Unauthorized access.
+- Direct URL access.
+- Privilege escalation.
+- Account enumeration.
+- Brute-force resistance.
+- Session invalidation.
+
+Pastikan authentication dan authorization diperlakukan sebagai dua lapisan berbeda.
+
+Verifikasi bahwa:
+- User terautentikasi belum tentu memiliki akses ke suatu perusahaan.
+- User yang memiliki akses perusahaan belum tentu berhak mengakses seluruh departemen.
+- User Read Only tidak dapat mengubah data melalui API.
+- Approver tidak dapat menyetujui transaksi yang dilarang oleh segregation-of-duties policy.
+- Company Admin tidak otomatis memiliki platform-level privileges.
+
+### 9. ROLE-BASED ACCESS CONTROL & SEGREGATION OF DUTIES
+
+Audit role dan permission:
+
+- Platform Super Admin.
+- Company Owner.
+- Company Admin.
+- CEO.
+- CFO.
+- Finance Manager.
+- Financial Controller.
+- Budget Manager.
+- Department Head.
+- Budget Owner.
+- Project Manager.
+- Finance Staff.
+- Reviewer.
+- Approver.
+- Auditor.
+- Read Only.
+
+Uji kombinasi kewenangan:
+- Create.
+- Read.
+- Update.
+- Delete.
+- Submit.
+- Review.
+- Approve.
+- Reject.
+- Publish.
+- Lock.
+- Unlock.
+- Export.
+- Configure.
+
+Uji konflik kewenangan, termasuk:
+- Creator tidak boleh menyetujui dokumennya sendiri apabila kebijakan melarangnya.
+- Requester tidak boleh menjadi satu-satunya approver atas permintaannya sendiri.
+- Approver tidak dapat menyetujui dokumen di luar scope kewenangannya.
+- User tidak boleh mengubah approval history.
+- Perubahan role harus tercatat dalam audit trail.
+
+Hasilkan permission matrix dan daftar konflik akses.
+
+### 10. FINANCIAL CALCULATION VALIDATION
+
+Ini merupakan salah satu area dengan tingkat kritis tertinggi.
+
+Audit seluruh formula FINOVA terhadap definisi bisnis dan formula catalog yang telah disetujui.
+
+Minimal uji:
+
+#### Revenue
+- Gross revenue.
+- Net revenue.
+- Revenue growth.
+- Revenue achievement.
+
+#### Profitability
+- COGS.
+- Gross profit.
+- Gross margin.
+- Contribution margin.
+- OPEX.
+- EBITDA.
+- EBIT.
+- Net income.
+
+#### Budget Control
+- Budget versus actual.
+- Variance.
+- Variance percentage.
+- Budget utilization.
+- Available budget.
+- Commitment utilization.
+- Remaining budget.
+
+#### Forecast
+- Forecast revenue.
+- Forecast expense.
+- Forecast cash flow.
+- Forecast variance.
+- Forecast accuracy.
+- Rolling forecast.
+
+#### Liquidity
+- Cash balance.
+- Operating cash flow.
+- Working capital.
+- Current ratio.
+- Quick ratio.
+
+#### Investment
+- CAPEX.
+- ROI.
+- Payback period.
+- Break-even point.
+
+Untuk setiap formula:
+1. Identifikasi sumber definisi.
+2. Verifikasi input.
+3. Verifikasi formula.
+4. Siapkan test cases.
+5. Hitung expected output secara independen.
+6. Bandingkan dengan hasil sistem.
+7. Uji boundary conditions.
+8. Uji null dan zero.
+9. Uji angka negatif.
+10. Uji rounding.
+11. Uji perbedaan periode.
+12. Uji currency.
+13. Uji perubahan versi budget.
+14. Uji data duplikat.
+15. Uji pembatalan dan reversal.
+
+Buat test vector berisi input dan expected result yang eksplisit.
+
+Jangan menyamakan nilai nol dengan data yang belum tersedia.
+
+Pastikan persentase varians memiliki aturan ketika nilai pembanding nol atau negatif.
+
+Pastikan rounding dilakukan secara konsisten dan tidak menghasilkan perbedaan material pada agregasi.
+
+### 11. BUDGET LIFECYCLE TESTING
+
+Uji seluruh status dan transisi:
+
+- Draft.
+- Submitted.
+- Under Review.
+- Revision Requested.
+- Approved.
+- Published.
+- Locked.
+- Archived.
+- Rejected.
+
+Pastikan transisi hanya dapat dilakukan oleh role yang berwenang.
+
+Skenario pengujian:
+
+1. Membuat budget baru.
+2. Mengubah budget draft.
+3. Mengirim budget untuk review.
+4. Meminta revisi.
+5. Mengirim ulang.
+6. Menyetujui budget.
+7. Menolak budget.
+8. Publish budget.
+9. Mengunci budget.
+10. Membuka kembali melalui kewenangan khusus.
+11. Membuat revision version.
+12. Membandingkan dua versi.
+13. Menangani concurrent edits.
+14. Mencegah perubahan pada versi yang terkunci.
+
+Pastikan setiap perubahan memiliki audit history dan version history.
+
+### 12. ACTUAL, COMMITMENT & BUDGET CONTROL TESTING
+
+Uji konsistensi antara:
+
+- Budget.
+- Actual.
+- Commitment.
+- Accrual estimate.
+- Forecast.
+- Available budget.
+
+Pastikan definisi budget availability tidak menghitung komponen yang sama dua kali.
+
+Uji:
+- Actual tanpa budget.
+- Commitment tanpa budget.
+- Actual melebihi budget.
+- Commitment melebihi available budget.
+- Commitment yang dibatalkan.
+- Actual yang berasal dari commitment.
+- Duplicate import.
+- Reversal.
+- Transaction correction.
+- Period closed.
+- Data dengan currency berbeda.
+
+Validasi bahwa sistem tidak otomatis mengasumsikan actual yang berasal dari commitment harus dijumlahkan kembali sebagai komitmen terpisah.
+
+### 13. DATA IMPORT & EXPORT TESTING
+
+Uji Excel/CSV import:
+
+- File valid.
+- File kosong.
+- File terlalu besar.
+- Kolom wajib hilang.
+- Format tanggal salah.
+- Currency tidak dikenal.
+- Account tidak ditemukan.
+- Cost center tidak ditemukan.
+- Duplicate records.
+- Negative values.
+- Decimal separator berbeda.
+- Encoding berbeda.
+- Malformed CSV.
+- Formula injection.
+- Data lintas company.
+- Partial import.
+- Full rollback.
+
+Pastikan pengguna dapat melihat:
+- Preview.
+- Validation errors.
+- Warning.
+- Accepted rows.
+- Rejected rows.
+- Import summary.
+- Import history.
+
+Uji export:
+- PDF.
+- Excel.
+- CSV.
+
+Pastikan hasil export:
+- Sesuai filter.
+- Sesuai hak akses.
+- Tidak mencampur data antarperusahaan.
+- Memiliki periode dan konteks yang benar.
+- Tidak membocorkan informasi sensitif.
+
+### 14. FORECAST & SCENARIO ENGINE TESTING
+
+Uji:
+- Base scenario.
+- Optimistic scenario.
+- Pessimistic scenario.
+- Custom scenario.
+- Assumption changes.
+- Scenario comparison.
+- Forecast version.
+- Forecast rerun.
+- Historical forecast comparison.
+
+Pastikan:
+- Scenario tidak mengubah actual.
+- Scenario tidak mengubah budget yang sudah dipublikasikan.
+- Setiap perubahan parameter dapat ditelusuri.
+- Forecast memiliki periode dan timestamp.
+- Formula forecast konsisten dengan formula catalog.
+- Hasil scenario dapat direproduksi dari input dan versi model yang sama.
+
+Uji sensitivity terhadap:
+- Revenue growth.
+- Sales volume.
+- Selling price.
+- Cost inflation.
+- Exchange rate.
+- Interest rate.
+- Payroll growth.
+- Commodity price.
+
+### 15. MACROECONOMIC INTELLIGENCE TESTING
+
+Uji:
+- Source attribution.
+- Publication date.
+- Event date.
+- Data freshness.
+- Duplicate news.
+- Incorrect classification.
+- Unverified claims.
+- Confidence score.
+- Financial exposure mapping.
+- Impact assessment.
+- Mitigation recommendation.
+
+Pastikan AI tidak mengubah berita menjadi fakta finansial tanpa proses verifikasi.
+
+Setiap impact assessment harus dapat menunjukkan:
+- Sumber.
+- Waktu.
+- Faktor ekonomi.
+- Perusahaan atau industri terdampak.
+- Exposure.
+- Asumsi.
+- Perhitungan dampak.
+- Confidence level.
+- Status verifikasi.
+- Rekomendasi mitigasi.
+
+Uji apakah sistem memberikan peringatan ketika sumber tidak tersedia, data usang, atau confidence terlalu rendah.
+
+### 16. API SECURITY TESTING
+
+Uji seluruh endpoint:
+
+- Authentication.
+- Authorization.
+- Input validation.
+- Output filtering.
+- Parameter tampering.
+- IDOR.
+- SQL injection.
+- Stored XSS.
+- Reflected XSS.
+- CSRF jika relevan.
+- Rate limiting.
+- Replay.
+- Excessive payload.
+- Error leakage.
+- Mass assignment.
+- Insecure direct object reference.
+
+Pastikan:
+- Error tidak menampilkan secret atau internal stack trace.
+- Request body divalidasi server-side.
+- Client tidak dipercaya untuk menetapkan role.
+- Client tidak dapat mengubah company ownership.
+- Semua operasi sensitif memeriksa hak akses.
+- Data sensitif tidak dikirim tanpa kebutuhan.
+
+Gunakan pendekatan pengujian yang aman dan hanya pada lingkungan yang diizinkan.
+
+### 17. DATABASE SECURITY & INTEGRITY TESTING
+
+Audit:
+- RLS policies.
+- Foreign keys.
+- Unique constraints.
+- Check constraints.
+- Indexes.
+- Triggers.
+- Functions.
+- Security definer functions.
+- Search paths.
+- Cascading behavior.
+- Transaction boundaries.
+- Deadlocks.
+- Concurrent writes.
+
+Uji:
+- Invalid references.
+- Orphan records.
+- Cross-company references.
+- Duplicate business keys.
+- Invalid financial periods.
+- Unauthorized mutations.
+- Race conditions.
+- Partial transaction failure.
+
+Periksa bahwa fungsi privileged memiliki:
+- Alasan penggunaan.
+- Hak akses minimum.
+- Search path aman.
+- Validasi parameter.
+- Audit trail.
+- Transaction handling yang benar.
+
+### 18. FRONTEND QUALITY TESTING
+
+Uji seluruh layar:
+
+- Rendering.
+- Navigation.
+- Loading state.
+- Empty state.
+- Error state.
+- Form validation.
+- Table filtering.
+- Sorting.
+- Pagination.
+- Modal.
+- Confirmation dialog.
+- Responsive layout.
+- Keyboard navigation.
+- Focus management.
+- Language switching.
+- Company switching.
+
+Pastikan tidak ada:
+- Broken navigation.
+- Dead buttons.
+- Placeholder yang dianggap fitur final.
+- Mock data di production.
+- Inconsistent terminology.
+- Unhandled runtime errors.
+- Misleading financial visualization.
+
+Verifikasi bahwa data dashboard berasal dari sumber yang benar dan filter diterapkan secara konsisten.
+
+### 19. ACCESSIBILITY & INTERNATIONALIZATION
+
+Uji:
+- Keyboard navigation.
+- Accessible labels.
+- Semantic HTML.
+- Contrast.
+- Focus visibility.
+- Screen reader compatibility.
+- Form error announcements.
+- Indonesian localization.
+- English localization.
+- Currency display.
+- Date display.
+- Number formatting.
+- Time zone behavior.
+
+Pastikan perubahan bahasa tidak mengubah nilai data atau perhitungan keuangan.
+
+Bahasa, format tanggal, format angka, dan currency harus menjadi konfigurasi yang jelas.
+
+### 20. PERFORMANCE & LOAD TESTING
+
+Buat skenario beban untuk:
+
+- Login.
+- Dashboard.
+- Budget listing.
+- Budget detail.
+- Large transaction listing.
+- Actual import.
+- Forecast generation.
+- Consolidated reporting.
+- Excel export.
+- PDF export.
+
+Uji:
+- Response time.
+- Throughput.
+- Concurrent users.
+- Database query time.
+- Memory consumption.
+- CPU usage.
+- Connection pool.
+- Large dataset.
+- Pagination.
+- N+1 queries.
+- Cache behavior.
+
+Gunakan target performa awal yang disepakati bersama pemilik produk. Jika belum ada, usulkan target dan tandai sebagai rekomendasi, bukan hasil pengujian.
+
+Jangan membuat klaim performa tanpa data pengukuran.
+
+### 21. RELIABILITY & RECOVERY TESTING
+
+Uji:
+- Network failure.
+- Database unavailable.
+- Supabase service interruption.
+- API timeout.
+- Partial import failure.
+- Failed background job.
+- Duplicate retry.
+- Interrupted export.
+- Concurrent user updates.
+- Session expiration.
+
+Pastikan:
+- Retry tidak menghasilkan duplicate transactions.
+- Failed operations memiliki error state yang jelas.
+- Transaksi penting bersifat atomic.
+- Sistem tidak kehilangan data tanpa pemberitahuan.
+- Proses pemulihan dapat dilakukan.
+- Backup dan restore dapat dibuktikan melalui pengujian.
+
+### 22. AUDIT TRAIL TESTING
+
+Uji pencatatan:
+- Login events.
+- User changes.
+- Role changes.
+- Company membership changes.
+- Budget changes.
+- Approval.
+- Rejection.
+- Publishing.
+- Locking.
+- Actual correction.
+- Import.
+- Export.
+- Configuration changes.
+- Privileged actions.
+
+Audit log harus dapat menjelaskan:
+- Who.
+- What.
+- When.
+- Where atau konteks sistem jika tersedia.
+- Before value.
+- After value.
+- Related entity.
+- Company context.
+- Correlation ID jika tersedia.
+
+Pastikan pengguna biasa tidak dapat memodifikasi atau menghapus audit log secara tidak sah.
+
+### 23. VULNERABILITY & SECURITY REVIEW
+
+Lakukan review terhadap kategori risiko:
+
+- Broken access control.
+- Authentication failures.
+- Injection.
+- Insecure design.
+- Security misconfiguration.
+- Vulnerable dependencies.
+- Cryptographic failures.
+- Logging and monitoring failures.
+- Server-side request forgery jika ada integrasi yang relevan.
+- Data exposure.
+- Privilege escalation.
+
+Gunakan OWASP Top 10 sebagai referensi umum dan OWASP ASVS sebagai acuan verifikasi teknis bila sesuai.
+
+Buat vulnerability register:
+
+- Vulnerability ID.
+- Description.
+- Affected component.
+- Attack scenario.
+- Impact.
+- Likelihood.
+- Severity.
+- Evidence.
+- Remediation.
+- Retest status.
+
+Jangan melakukan destructive penetration testing pada production.
+
+### 24. AUTOMATED TEST IMPLEMENTATION
+
+Jika repository dan lingkungan pengujian tersedia, implementasikan atau perbaiki automated tests.
+
+Prioritaskan:
+
+1. Unit tests untuk financial formulas.
+2. RLS tests untuk tenant isolation.
+3. Permission tests.
+4. Budget lifecycle integration tests.
+5. Actual import tests.
+6. Forecast and scenario tests.
+7. API security tests.
+8. End-to-end critical workflows.
+9. Regression tests.
+
+Pastikan test dapat dijalankan berulang kali dan tidak bergantung pada data produksi.
+
+Gunakan test database dan seed data khusus.
+
+Setiap automated test harus:
+- Deterministic.
+- Isolated.
+- Repeatable.
+- Traceable.
+- Memiliki assertion yang bermakna.
+
+Jangan membuat test yang hanya memeriksa status HTTP 200 tanpa memverifikasi isi dan efek bisnisnya.
+
+### 25. TEST DATA STRATEGY
+
+Buat dataset pengujian dengan minimal:
+
+- Company A: Manufacturing.
+- Company B: Retail.
+- Company C: Services.
+
+Sediakan:
+- Multiple branches.
+- Multiple departments.
+- Multiple cost centers.
+- Multiple projects.
+- Multiple currencies jika didukung.
+- Multiple fiscal periods.
+- Budget versions.
+- Actual transactions.
+- Commitments.
+- Forecasts.
+- Scenarios.
+- Approval records.
+- User roles.
+
+Masukkan data normal dan data edge cases.
+
+Pastikan data test tidak menggunakan informasi pribadi atau data finansial nyata tanpa izin.
+
+### 26. DEFECT MANAGEMENT
+
+Klasifikasikan defect:
+
+- P0 Critical.
+- P1 High.
+- P2 Medium.
+- P3 Low.
+- P4 Cosmetic.
+
+Untuk setiap defect, catat:
+- Defect ID.
+- Summary.
+- Affected module.
+- Reproduction steps.
+- Expected result.
+- Actual result.
+- Severity.
+- Business impact.
+- Root cause.
+- Proposed fix.
+- Owner.
+- Retest result.
+
+Defect P0 dan P1 yang berdampak pada data isolation, financial correctness, unauthorized financial operations, atau data integrity tidak boleh diabaikan untuk release.
+
+### 27. PRODUCTION READINESS GATE
+
+Nilai kelayakan FINOVA menggunakan kategori:
+
+A. Functional Readiness.
+B. Financial Accuracy.
+C. Security Readiness.
+D. Tenant Isolation.
+E. Data Integrity.
+F. Performance.
+G. Reliability.
+H. UX Quality.
+I. Operational Readiness.
+J. Documentation.
+
+Untuk setiap kategori tentukan:
+- Requirement.
+- Test evidence.
+- Pass criteria.
+- Current status.
+- Remaining gap.
+- Risk.
+
+Gunakan status:
+- PASS.
+- PASS WITH CONDITIONS.
+- FAIL.
+- NOT TESTED.
+- NOT APPLICABLE.
+
+Jangan memberikan status PASS tanpa evidence.
+
+### 28. RELEASE ACCEPTANCE CRITERIA
+
+FINOVA hanya dapat direkomendasikan untuk production apabila:
+
+1. Tidak ada P0 critical defect yang terbuka.
+2. Tidak ada P1 security atau tenant isolation defect yang terbuka.
+3. Perhitungan finansial kritis telah diverifikasi.
+4. Tidak ada kebocoran data antarperusahaan.
+5. Role dan permission berjalan sesuai matriks yang disetujui.
+6. Budget lifecycle berjalan sesuai workflow.
+7. Actual import dapat direkonsiliasi.
+8. Forecast dan scenario tidak mengubah actual atau published budget.
+9. Audit trail berfungsi.
+10. Backup dan restore telah diuji.
+11. Environment secrets dikelola dengan aman.
+12. Production build berhasil.
+13. Critical user journeys lulus E2E testing.
+14. Monitoring dan error reporting tersedia.
+15. Deployment dan rollback plan tersedia.
+
+Jika satu persyaratan kritis gagal, berikan status NOT READY.
+
+### 29. REQUIRED OUTPUT STRUCTURE
+
+Susun laporan akhir dengan struktur:
+
+1. Executive QA Summary.
+2. Project Artifact Inventory.
+3. Requirement Traceability Matrix.
+4. Overall Test Strategy.
+5. Test Environment Specification.
+6. Test Data Specification.
+7. Unit Testing Report.
+8. Integration Testing Report.
+9. End-to-End Testing Report.
+10. Multi-Company Isolation Report.
+11. Authentication and Authorization Report.
+12. RBAC and Segregation-of-Duties Report.
+13. Financial Formula Validation Report.
+14. Budget Lifecycle Test Report.
+15. Actual and Commitment Test Report.
+16. Import and Export Test Report.
+17. Forecast and Scenario Test Report.
+18. Macro Intelligence Test Report.
+19. API Security Report.
+20. Database Security and Integrity Report.
+21. Frontend Quality Report.
+22. Accessibility and Localization Report.
+23. Performance and Load Test Report.
+24. Reliability and Recovery Report.
+25. Audit Trail Report.
+26. Vulnerability Register.
+27. Defect Register.
+28. Automated Test Coverage.
+29. Production Readiness Scorecard.
+30. Release Recommendation.
+31. Remediation Roadmap.
+32. Retest Plan.
+33. Final Definition of Done.
+
+Lampirkan test case, test data, dan bukti pengujian yang dapat diverifikasi.
+
+### 30. SELF-REVIEW
+
+Sebelum menyelesaikan pekerjaan, pastikan:
+
+- Semua test result berasal dari eksekusi nyata atau diberi label sebagai rencana.
+- Tidak ada klaim lulus tanpa evidence.
+- Tenant isolation diuji secara langsung.
+- Financial formulas memiliki expected results independen.
+- Security review mencakup API dan database.
+- Approval workflow diuji dari sisi hak akses.
+- Import dan export diuji dengan data tidak valid.
+- Performa memiliki hasil pengukuran.
+- Backup dan restore memiliki evidence.
+- Seluruh defect kritis memiliki tindakan perbaikan.
+- Production recommendation berdasarkan kriteria yang eksplisit.
+
+### 31. RULES OF EXECUTION
+
+1. Audit terlebih dahulu sebelum mengubah kode.
+2. Jangan mengubah business logic tanpa dokumentasi.
+3. Jangan mengubah database production untuk keperluan testing.
+4. Jangan menggunakan data produksi sebagai test data tanpa otorisasi.
+5. Jangan mengekspos secret atau credential.
+6. Jangan menghapus audit trail.
+7. Jangan menutupi hasil pengujian yang gagal.
+8. Jangan mengubah test agar bug terlihat lulus.
+9. Jangan menyatakan sistem aman hanya karena tidak menemukan bug.
+10. Pisahkan hasil aktual, asumsi, dan rekomendasi.
+11. Jika repository tidak tersedia, buat test plan dan tandai eksekusi sebagai NOT TESTED.
+12. Jika test environment belum tersedia, jelaskan prasyarat yang dibutuhkan.
+13. Perbaikan harus diikuti retest dan regression testing.
+14. Jangan lanjut ke release gate jika defect kritis belum diselesaikan.
+
+### 32. FINAL INSTRUCTION
+
+Mulai kerjakan:
+
+**FINOVA — Comprehensive Quality Assurance, Security Audit & Production Readiness.**
+
+Lakukan inventarisasi, audit, pengujian, dokumentasi temuan, perbaikan yang diizinkan, dan retest secara sistematis.
+
+Utamakan tiga risiko terbesar FINOVA:
+
+1. Kebocoran data antarperusahaan.
+2. Kesalahan perhitungan dan pelaporan keuangan.
+3. Perubahan atau persetujuan transaksi oleh pengguna yang tidak berwenang.
+
+Di akhir pekerjaan, berikan keputusan yang tegas:
+
+- READY FOR PRODUCTION.
+- READY WITH CONDITIONS.
+- NOT READY FOR PRODUCTION.
+
+Keputusan harus didukung bukti pengujian, bukan opini.
+
+Jangan mulai Tahap 11 sebelum laporan Tahap 10 selesai, seluruh blocker kritis ditangani, dan hasilnya disetujui pemilik produk.

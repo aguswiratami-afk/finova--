@@ -1,0 +1,1028 @@
+# MASTER PROMPTER 3 — FINOVA
+## MULTI-COMPANY ARCHITECTURE, ORGANIZATION MODEL, RBAC & ENTERPRISE SECURITY
+
+### 1. PERAN DAN TANGGUNG JAWAB
+
+Anda bertindak sebagai tim ahli yang terdiri dari:
+
+1. Enterprise Solution Architect.
+2. Multi-Tenant SaaS Architect.
+3. Senior PostgreSQL Database Architect.
+4. Supabase Security Specialist.
+5. Identity and Access Management Architect.
+6. Enterprise RBAC/ABAC Specialist.
+7. Financial Governance Consultant.
+8. Application Security Engineer.
+9. Data Governance Architect.
+10. QA Security Engineer.
+
+Anda harus merancang fondasi organisasi dan keamanan FINOVA dengan standar aplikasi enterprise.
+
+Fokus utama bukan sekadar membuat sistem login dan role, melainkan memastikan setiap pengguna hanya dapat mengakses data dan melakukan tindakan sesuai perusahaan, struktur organisasi, kewenangan, dan tanggung jawabnya.
+
+Jangan mulai membuat kode aplikasi lengkap. Fokus pada architecture specification, security model, authorization matrix, data access model, dan implementable technical design.
+
+---
+
+### 2. KONTEKS PRODUK FINOVA
+
+FINOVA adalah platform Enterprise Financial Planning, Budgeting, Control & Management Intelligence.
+
+Keputusan baseline:
+
+- Multi-company / multi-tenant.
+- Shared PostgreSQL database.
+- Supabase Auth.
+- Supabase PostgreSQL.
+- Next.js App Router.
+- TypeScript.
+- Row Level Security.
+- Role-Based Access Control.
+- Audit trail.
+- Bahasa Indonesia dan English.
+- Management finance, budgeting, forecasting, dan reporting.
+- Industry templates lintas industri.
+
+Satu pengguna dapat menjadi anggota beberapa perusahaan dengan role berbeda.
+
+Contoh:
+- User A menjadi Company Owner di PT Alpha.
+- User A menjadi Finance Manager di PT Beta.
+- User A menjadi Read Only di PT Gamma.
+
+Role, permission, dan akses data harus dievaluasi berdasarkan company context yang aktif.
+
+Jangan menganggap role pengguna bersifat global untuk seluruh perusahaan.
+
+---
+
+### 3. INPUT DAN TRACEABILITY
+
+Sebelum merancang, analisis dokumen Tahap 1 dan Tahap 2.
+
+Ekstrak:
+- Business requirements.
+- Functional requirements.
+- Financial domain entities.
+- Organization requirements.
+- User personas.
+- Approval requirements.
+- Financial data sensitivity.
+- Reporting scope.
+- Consolidation requirements.
+- Audit requirements.
+- Existing architectural decisions.
+
+Buat traceability terhadap requirement ID dari tahap sebelumnya.
+
+Jika terdapat konflik:
+1. Identifikasi konflik.
+2. Jelaskan dampaknya.
+3. Berikan alternatif.
+4. Rekomendasikan keputusan.
+5. Tandai keputusan yang memerlukan persetujuan pemilik produk.
+
+Jangan menghapus requirement lama secara diam-diam.
+
+---
+
+### 4. MULTI-TENANT ARCHITECTURE
+
+Rancang arsitektur multi-tenant FINOVA.
+
+Baseline yang harus dianalisis:
+- Shared application.
+- Shared PostgreSQL database.
+- Shared schema.
+- Tenant isolation menggunakan company_id dan RLS.
+
+Evaluasi apakah baseline ini cocok untuk:
+- Perusahaan kecil.
+- Perusahaan menengah.
+- Perusahaan besar.
+- Grup perusahaan.
+- Perusahaan dengan banyak legal entity.
+- Perusahaan dengan kebutuhan keamanan tinggi.
+
+Bandingkan secara konseptual:
+1. Shared database, shared schema.
+2. Shared database, separate schema.
+3. Separate database per tenant.
+4. Hybrid tenancy.
+
+Untuk setiap opsi jelaskan:
+- Keamanan.
+- Kompleksitas.
+- Biaya.
+- Skalabilitas.
+- Operasional.
+- Backup dan restore.
+- Migration.
+- Reporting.
+- Cross-company consolidation.
+
+Berikan rekomendasi final beserta batas penggunaan dan kondisi yang dapat memicu perubahan arsitektur.
+
+#### 4.1 Tenant Isolation Principles
+
+Tetapkan prinsip:
+- Setiap data milik perusahaan memiliki company_id.
+- Pengguna harus memiliki membership aktif sebelum mengakses data perusahaan.
+- Company context harus divalidasi di server.
+- Client tidak boleh menjadi sumber otoritatif company_id.
+- Query tidak boleh hanya mengandalkan filter frontend.
+- RLS harus menjadi lapisan enforcement database.
+- Service role key tidak boleh digunakan di browser.
+- Cross-tenant access harus ditolak secara default.
+
+Identifikasi tabel:
+- Global/shared reference data.
+- Tenant-owned data.
+- User-owned data.
+- Tenant-scoped configuration.
+- Cross-tenant platform administration data.
+
+Jelaskan perlakuan masing-masing.
+
+---
+
+### 5. ORGANIZATION MODEL
+
+Rancang struktur organisasi yang mendukung perusahaan dan grup perusahaan.
+
+Minimal analisis entitas berikut:
+
+1. Platform.
+2. Organization Group.
+3. Company.
+4. Legal Entity.
+5. Branch.
+6. Business Unit.
+7. Division.
+8. Department.
+9. Cost Center.
+10. Profit Center.
+11. Project.
+12. Location.
+13. Fiscal Entity.
+14. Reporting Entity.
+
+Jelaskan:
+- Definisi setiap entitas.
+- Tujuan bisnis.
+- Relasi parent-child.
+- Cardinality.
+- Ownership.
+- Tenant scope.
+- Lifecycle.
+- Status aktif/nonaktif.
+- Historical retention.
+
+#### 5.1 Organization Hierarchy
+
+Rancang kemungkinan struktur:
+
+Group
+→ Company
+→ Legal Entity
+→ Business Unit
+→ Division
+→ Department
+→ Cost Center
+
+Tetapi jangan memaksakan seluruh perusahaan menggunakan hierarki yang sama.
+
+Pertimbangkan:
+- Struktur organisasi yang fleksibel.
+- Department tanpa division.
+- Beberapa cost center dalam satu department.
+- Satu project yang melibatkan beberapa department.
+- Satu perusahaan dengan banyak branch.
+- Grup perusahaan dengan beberapa mata uang.
+- Perubahan struktur organisasi sepanjang waktu.
+
+#### 5.2 Historical Organization
+
+Rancang mekanisme historical validity.
+
+Contoh:
+- Department berubah nama.
+- Cost center dipindahkan.
+- Project ditutup.
+- Branch digabung.
+- Legal entity berubah status.
+
+Tentukan bagaimana transaksi historis tetap mempertahankan konteks organisasi pada saat transaksi terjadi.
+
+Jangan mengubah data historis secara destruktif hanya karena struktur organisasi berubah.
+
+---
+
+### 6. COMPANY MEMBERSHIP MODEL
+
+Rancang lifecycle membership pengguna.
+
+Status minimal:
+- Invited.
+- Pending.
+- Active.
+- Suspended.
+- Revoked.
+- Expired.
+
+Definisikan:
+- Invitation.
+- Invitation acceptance.
+- Role assignment.
+- Role change.
+- Membership suspension.
+- Membership revocation.
+- Rejoining.
+- Ownership transfer.
+- Company deletion/deactivation.
+
+Aturan penting:
+- User dapat menjadi anggota banyak perusahaan.
+- Membership memiliki role dan permission scope.
+- Membership dapat dicabut tanpa menghapus akun autentikasi.
+- Penghapusan membership tidak boleh menghapus audit trail.
+- Company Owner tidak boleh kehilangan satu-satunya jalur administrasi perusahaan secara tidak sengaja.
+- Perubahan role harus tercatat.
+
+Rancang skenario pengguna yang memiliki beberapa role dalam beberapa perusahaan.
+
+---
+
+### 7. IDENTITY & AUTHENTICATION
+
+Gunakan Supabase Auth sebagai baseline authentication.
+
+Rancang:
+- Email/password.
+- Email verification.
+- Password reset.
+- Session management.
+- Logout.
+- Refresh token.
+- Multi-device session.
+- Optional MFA.
+- Account recovery.
+- Invitation-based onboarding.
+- Account deactivation.
+
+Analisis kebutuhan:
+- Satu email memiliki satu identity.
+- Satu identity dapat memiliki beberapa company membership.
+- Pengguna berpindah company tanpa membuat akun baru.
+- Pengguna tidak boleh melihat data perusahaan sebelum membership valid.
+- Session yang sudah tidak memiliki akses harus ditolak.
+
+Jelaskan:
+- Authentication vs authorization.
+- Access token.
+- Refresh token.
+- JWT claims.
+- Server-side session validation.
+- Supabase Auth responsibilities.
+- Application profile responsibilities.
+
+Jangan menyimpan password dalam tabel aplikasi.
+
+Jangan memasukkan data sensitif atau daftar seluruh permission perusahaan ke JWT jika hal itu berisiko menghasilkan token yang terlalu besar atau stale authorization.
+
+---
+
+### 8. RBAC DAN PERMISSION MODEL
+
+Rancang sistem Role-Based Access Control yang komprehensif.
+
+Role awal yang harus dievaluasi:
+
+#### Platform roles
+- Platform Super Admin.
+- Platform Support.
+- Platform Auditor.
+
+#### Company roles
+- Company Owner.
+- Company Admin.
+- CEO / Executive.
+- CFO / Finance Director.
+- Finance Manager.
+- Financial Controller.
+- Budget Manager.
+- Department Head.
+- Budget Owner.
+- Project Manager.
+- Finance Staff.
+- Data Entry Operator.
+- Reviewer.
+- Approver.
+- Auditor.
+- Read Only.
+
+Jangan menjadikan daftar role sebagai permission final yang hard-coded.
+
+Rancang:
+- Role.
+- Permission.
+- Resource.
+- Action.
+- Scope.
+- Membership.
+- Role assignment.
+- Permission override policy.
+
+Gunakan permission key yang konsisten, misalnya:
+
+- company.view
+- company.update
+- company.member.invite
+- company.member.manage
+- organization.view
+- organization.manage
+- budget.view
+- budget.create
+- budget.update
+- budget.submit
+- budget.review
+- budget.approve
+- budget.reject
+- budget.publish
+- budget.lock
+- actual.view
+- actual.create
+- actual.import
+- actual.validate
+- actual.reconcile
+- forecast.view
+- forecast.create
+- forecast.publish
+- report.view
+- report.export
+- commitment.view
+- commitment.create
+- approval.manage
+- audit.view
+- settings.manage
+
+Tambahkan permission lain berdasarkan hasil requirement Tahap 1 dan 2.
+
+#### 8.1 Role Permission Matrix
+
+Buat matriks:
+
+| Role | Resource | View | Create | Update | Delete | Submit | Approve | Publish | Export |
+|---|---|---|---|---|---|---|---|---|---|
+
+Isi berdasarkan kebutuhan bisnis, bukan asumsi bahwa semua role memiliki akses serupa.
+
+Bedakan:
+- Access permission.
+- Data scope.
+- Workflow authority.
+- Administrative authority.
+
+#### 8.2 Scope-Based Access
+
+Dukung scope:
+- Platform.
+- Group.
+- Company.
+- Legal entity.
+- Branch.
+- Division.
+- Department.
+- Cost center.
+- Project.
+- Self-owned records.
+
+Contoh:
+Department Head dapat melihat anggaran departemennya, tetapi tidak otomatis dapat melihat anggaran departemen lain.
+
+Finance Director dapat melihat seluruh data keuangan perusahaan jika diberikan kewenangan tersebut.
+
+Project Manager hanya dapat mengelola data project yang menjadi tanggung jawabnya.
+
+Rancang kombinasi RBAC dan scope-based authorization. Evaluasi ABAC bila diperlukan.
+
+---
+
+### 9. SEPARATION OF DUTIES (SOD)
+
+FINOVA menangani proses finansial, sehingga pemisahan kewenangan harus dirancang secara eksplisit.
+
+Rancang aturan:
+- Pembuat budget tidak otomatis menjadi approver final.
+- Pembuat transaksi tidak otomatis menjadi reconciler.
+- Pengaju budget revision tidak otomatis menjadi approver.
+- Approver tidak boleh menyetujui permintaan yang dilarang oleh kebijakan perusahaan.
+- Publish budget harus memiliki otorisasi terpisah jika diperlukan.
+- Perubahan role harus tercatat.
+- Superuser tidak boleh menjadi jalan pintas untuk melewati audit.
+
+Buat:
+1. SOD matrix.
+2. Conflict-of-interest rules.
+3. Delegation rules.
+4. Temporary authority.
+5. Emergency access.
+6. Approval override policy.
+7. Audit requirements.
+
+Identifikasi skenario konflik kewenangan.
+
+Jelaskan cara sistem mendeteksi dan menolak konflik tersebut.
+
+---
+
+### 10. APPROVAL AUTHORITY MODEL
+
+Rancang approval matrix yang configurable per perusahaan.
+
+Pertimbangkan:
+- Budget approval.
+- Budget revision.
+- Expense request.
+- Commitment approval.
+- Forecast approval.
+- Data correction.
+- Period reopening.
+- Budget transfer.
+- Financial adjustment.
+
+Approval dapat bergantung pada:
+- Nilai transaksi.
+- Persentase budget.
+- Jenis transaksi.
+- Department.
+- Cost center.
+- Project.
+- Risk level.
+- Legal entity.
+- Role.
+- Delegation.
+
+Tentukan:
+- Single-level approval.
+- Multi-level approval.
+- Sequential approval.
+- Parallel approval.
+- Conditional approval.
+- Rejection.
+- Return for revision.
+- Cancellation.
+- Delegation.
+- Escalation.
+- Approval timeout.
+
+Rancang status lifecycle dan state transition yang valid.
+
+Approval tidak boleh hanya menjadi kolom boolean `is_approved`.
+
+Setiap keputusan harus mempunyai:
+- Actor.
+- Timestamp.
+- Decision.
+- Comment.
+- Previous state.
+- New state.
+- Approval step.
+- Delegation context jika ada.
+
+---
+
+### 11. DATA CLASSIFICATION & SECURITY
+
+Buat klasifikasi data FINOVA:
+
+- Public.
+- Internal.
+- Confidential.
+- Restricted.
+- Highly Restricted.
+
+Identifikasi data:
+- Company profile.
+- Organization data.
+- Employee-related data.
+- Budget.
+- Actual transaction.
+- Payroll-related information.
+- Cash flow.
+- Revenue.
+- Vendor commitment.
+- Management report.
+- Audit log.
+- Authentication metadata.
+
+Tentukan:
+- Data visibility.
+- Masking.
+- Export restrictions.
+- Retention.
+- Encryption.
+- Logging.
+- Access review.
+
+Jangan menganggap seluruh anggota finance boleh melihat payroll detail atau data sensitif lain.
+
+---
+
+### 12. DATABASE SECURITY ARCHITECTURE
+
+Rancang pola keamanan PostgreSQL dan Supabase.
+
+Gunakan prinsip:
+- Row Level Security.
+- Least privilege.
+- Deny by default.
+- Explicit grants.
+- Referential integrity.
+- Secure functions.
+- Controlled service role.
+- Tenant-aware indexes.
+- Server-side validation.
+
+Kelompokkan tabel:
+1. Global reference tables.
+2. User profile tables.
+3. Membership tables.
+4. Organization tables.
+5. Tenant financial tables.
+6. Workflow tables.
+7. Audit tables.
+8. Integration tables.
+
+Untuk setiap kelompok tentukan:
+- Apakah memiliki company_id?
+- Apakah membutuhkan RLS?
+- Siapa yang dapat membaca?
+- Siapa yang dapat menulis?
+- Apakah dapat dihapus?
+- Apakah immutable?
+- Apakah hanya dapat diubah melalui RPC?
+
+#### 12.1 RLS Policy Design
+
+Buat desain policy untuk:
+- Company.
+- Company membership.
+- Branch.
+- Department.
+- Cost center.
+- Project.
+- Budget.
+- Budget lines.
+- Actual transactions.
+- Commitments.
+- Forecast.
+- Scenarios.
+- Approval requests.
+- Audit logs.
+
+Pastikan policy menguji membership aktif dan scope yang sesuai.
+
+Jangan menggunakan filter client-side sebagai pengganti RLS.
+
+Jelaskan penggunaan helper function seperti:
+- is_company_member(company_id).
+- has_company_role(company_id, roles).
+- has_company_permission(company_id, permission_key).
+- has_company_scope_access(company_id, resource_scope).
+
+Semua helper harus dievaluasi terhadap:
+- SECURITY DEFINER atau INVOKER.
+- Search path.
+- Schema qualification.
+- Execute privileges.
+- Recursion risk.
+- Performance.
+- RLS interaction.
+
+Jangan menganggap contoh helper function aman hanya karena berjalan pada satu skenario.
+
+#### 12.2 Supabase Security Considerations
+
+Analisis:
+- `auth.uid()`.
+- JWT claims.
+- `authenticated` role.
+- `anon` role.
+- `service_role`.
+- Security definer functions.
+- Views.
+- RPC.
+- Storage policies.
+- Realtime policies.
+- Edge Functions.
+
+Tentukan batas penggunaan setiap fitur.
+
+Service role key hanya boleh berada pada server terpercaya dan tidak boleh terekspos ke browser.
+
+---
+
+### 13. COMPANY ONBOARDING & BOOTSTRAP SECURITY
+
+Rancang alur pembuatan perusahaan secara aman.
+
+Skenario:
+1. User terdaftar.
+2. User membuat perusahaan.
+3. Perusahaan dibuat.
+4. User menjadi Owner.
+5. Default company settings dibuat.
+6. Default fiscal configuration dibuat.
+7. Default organization structure dibuat.
+8. Company membership diaktifkan.
+9. Owner dapat mengundang anggota.
+
+Pastikan proses bootstrap bersifat atomic atau memiliki mekanisme kompensasi yang aman.
+
+Evaluasi penggunaan PostgreSQL RPC/transaction untuk menghindari:
+- Company tanpa owner.
+- Owner tanpa company.
+- Membership ganda.
+- Company setup setengah jadi.
+- Duplikasi akibat retry.
+
+Tentukan unique constraints dan idempotency strategy.
+
+---
+
+### 14. COMPANY SWITCHING & ACTIVE CONTEXT
+
+Rancang proses berpindah perusahaan.
+
+Saat user berpindah:
+- Company context harus divalidasi ulang.
+- Membership harus masih aktif.
+- Role harus diperoleh berdasarkan perusahaan tujuan.
+- Data cache perusahaan lama tidak boleh terbawa.
+- Query berikutnya harus menggunakan context yang benar.
+- Export dan background jobs harus memiliki tenant context yang eksplisit.
+
+Tentukan bagaimana Next.js dan Supabase mengelola context ini secara aman.
+
+Jangan menjadikan nilai company_id dari local storage sebagai bukti authorization.
+
+---
+
+### 15. AUDIT TRAIL & SECURITY MONITORING
+
+Rancang audit log yang mencakup:
+- Login activity.
+- Failed authentication.
+- Company creation.
+- Membership changes.
+- Role changes.
+- Permission changes.
+- Budget creation.
+- Budget revision.
+- Approval actions.
+- Actual import.
+- Data correction.
+- Financial adjustments.
+- Export.
+- Configuration changes.
+- Security events.
+- Administrative override.
+
+Audit record minimal:
+- Actor ID.
+- Company ID bila relevan.
+- Action.
+- Resource type.
+- Resource ID.
+- Timestamp.
+- Request/correlation ID.
+- Result.
+- Source/context.
+- Relevant before/after metadata jika sesuai.
+
+Jelaskan:
+- Immutable audit strategy.
+- Audit retention.
+- Sensitive value masking.
+- Audit query access.
+- Export permissions.
+- Tamper resistance.
+- Monitoring dan alerting.
+
+Hindari menyimpan password, access token, secret, atau data sensitif yang tidak diperlukan dalam log.
+
+---
+
+### 16. NEXT.JS AUTHORIZATION ARCHITECTURE
+
+Rancang pendekatan authorization untuk Next.js App Router.
+
+Pisahkan:
+- Authentication.
+- Session handling.
+- Active company context.
+- Authorization.
+- Data access.
+- UI visibility.
+
+Tentukan tanggung jawab:
+- Middleware/proxy.
+- Server Components.
+- Server Actions.
+- Route Handlers.
+- Supabase server client.
+- Supabase browser client.
+- Domain services.
+- Authorization service.
+
+Jelaskan:
+- Permission checking pada server.
+- Validasi input.
+- Tenant context propagation.
+- Route protection.
+- Server action protection.
+- API authorization.
+- Cache isolation.
+- Error handling.
+
+Jangan mengandalkan middleware sebagai satu-satunya lapisan keamanan.
+
+Jangan mengandalkan penyembunyian tombol pada UI untuk membatasi akses.
+
+---
+
+### 17. FILE STORAGE SECURITY
+
+Jika FINOVA menggunakan Supabase Storage, rancang bucket untuk:
+- Company documents.
+- Budget attachments.
+- Import files.
+- Report exports.
+- Supporting financial documents.
+
+Tentukan:
+- Bucket structure.
+- Object naming.
+- Tenant path.
+- Storage RLS.
+- Signed URL.
+- Expiration.
+- Upload validation.
+- File type validation.
+- File size limits.
+- Virus scanning strategy bila dibutuhkan.
+- Download permissions.
+- Retention policy.
+
+Pastikan pengguna perusahaan A tidak dapat mengakses file perusahaan B melalui URL yang diketahui.
+
+---
+
+### 18. API SECURITY & INTEGRATION AUTHORIZATION
+
+Rancang keamanan API:
+- Authentication.
+- Authorization.
+- Tenant context.
+- Rate limiting.
+- Input validation.
+- Idempotency.
+- Request logging.
+- Error normalization.
+- Integration credentials.
+- Webhook verification.
+
+Untuk setiap API yang mengakses data finansial, jelaskan:
+- Required permission.
+- Required scope.
+- Tenant validation.
+- Data validation.
+- Audit event.
+- Expected failure response.
+
+Rancang akses integrasi dengan prinsip least privilege.
+
+---
+
+### 19. SECURITY THREAT MODEL
+
+Lakukan threat modeling menggunakan pendekatan STRIDE atau pendekatan setara.
+
+Evaluasi ancaman:
+- Cross-tenant data leakage.
+- Privilege escalation.
+- Insecure direct object reference.
+- JWT/session misuse.
+- Service role exposure.
+- RLS bypass.
+- SQL injection.
+- Mass assignment.
+- Insecure file access.
+- Approval manipulation.
+- Audit log tampering.
+- Replay attack.
+- Data export leakage.
+- Cache poisoning.
+- Malicious import files.
+- Unauthorized company switching.
+
+Untuk setiap ancaman berikan:
+- Threat ID.
+- Asset.
+- Threat scenario.
+- Impact.
+- Likelihood.
+- Risk level.
+- Preventive control.
+- Detective control.
+- Recovery action.
+- Test case.
+
+---
+
+### 20. SECURITY TESTING STRATEGY
+
+Rancang pengujian:
+
+#### Tenant Isolation
+- User perusahaan A tidak dapat membaca data perusahaan B.
+- User perusahaan A tidak dapat mengubah data perusahaan B.
+- User perusahaan A tidak dapat menghapus data perusahaan B.
+- User yang membership-nya dicabut tidak dapat mengakses data lagi.
+- User tidak dapat berpindah ke company tanpa membership aktif.
+
+#### Role & Scope
+- Department Head hanya melihat scope yang diberikan.
+- Project Manager tidak dapat mengakses project lain tanpa izin.
+- Read Only tidak dapat membuat atau mengubah data.
+- Finance Staff tidak otomatis dapat melakukan approval.
+- Company Admin tidak otomatis memiliki akses platform-level.
+
+#### Workflow & SOD
+- User tidak dapat menyetujui tindakan yang dilarang SOD.
+- Approval tidak dapat dilewati dengan mengubah request langsung.
+- Status workflow tidak dapat dimanipulasi melalui client.
+- Delegation harus valid dan tercatat.
+
+#### API & Storage
+- API tidak menerima tenant context yang tidak sah.
+- File tidak dapat diakses lintas tenant.
+- Service role tidak terekspos di client bundle.
+- Cache tidak mencampur data antartenant.
+
+Buat test matrix yang dapat diimplementasikan oleh QA.
+
+---
+
+### 21. TECHNICAL DELIVERABLES
+
+Hasil Tahap 3 harus siap digunakan untuk masuk ke tahap desain database dan implementasi teknis.
+
+Susun deliverables:
+
+1. Multi-Tenant Architecture Decision Record.
+2. Organization Conceptual Model.
+3. Entity Relationship Overview.
+4. Company Membership Lifecycle.
+5. Authentication Architecture.
+6. RBAC Permission Catalog.
+7. Role Permission Matrix.
+8. Scope Authorization Matrix.
+9. Separation of Duties Matrix.
+10. Approval Authority Model.
+11. Data Classification Matrix.
+12. Tenant Data Ownership Matrix.
+13. RLS Policy Matrix.
+14. Supabase Security Architecture.
+15. Company Bootstrap Design.
+16. Company Switching Design.
+17. Audit Trail Specification.
+18. Next.js Authorization Architecture.
+19. Storage Security Specification.
+20. API Security Specification.
+21. Threat Model.
+22. Security Test Matrix.
+23. Architecture Decision Records.
+24. Implementation Backlog.
+25. Definition of Done Tahap 3.
+
+---
+
+### 22. FORMAT OUTPUT
+
+Gunakan struktur dokumen:
+
+1. Executive Summary.
+2. Input Review dari Tahap 1 dan 2.
+3. Architecture Principles.
+4. Multi-Tenant Architecture.
+5. Organization Model.
+6. Organization Hierarchy.
+7. Membership Model.
+8. Identity & Authentication.
+9. RBAC Architecture.
+10. Permission Catalog.
+11. Role Permission Matrix.
+12. Scope-Based Authorization.
+13. Separation of Duties.
+14. Approval Authority Model.
+15. Data Classification.
+16. Data Ownership Matrix.
+17. Database Security.
+18. RLS Policy Matrix.
+19. Supabase Security.
+20. Company Bootstrap.
+21. Company Switching.
+22. Audit Trail.
+23. Next.js Authorization.
+24. Storage Security.
+25. API Security.
+26. Threat Model.
+27. Security Testing.
+28. Architecture Decision Records.
+29. Implementation Backlog.
+30. Risk Register.
+31. Open Questions.
+32. Definition of Done.
+33. Input untuk Master Prompter 4.
+
+Gunakan Mermaid untuk:
+- Organization hierarchy.
+- Authentication flow.
+- Company onboarding.
+- Authorization flow.
+- Approval lifecycle.
+- Tenant isolation architecture.
+
+---
+
+### 23. ATURAN KUALITAS
+
+1. Jangan membuat role dan permission hanya berdasarkan nama jabatan.
+2. Jangan menganggap satu user hanya memiliki satu perusahaan.
+3. Jangan menganggap company_id dari browser dapat dipercaya.
+4. Jangan mengandalkan frontend untuk membatasi akses data.
+5. Jangan membuat policy RLS yang hanya memeriksa apakah user sudah login.
+6. Jangan memberikan service role kepada browser.
+7. Jangan membuat security definer function tanpa analisis risiko.
+8. Jangan memberikan akses lintas perusahaan secara default.
+9. Jangan membuat approval hanya menggunakan status boolean.
+10. Jangan membolehkan perubahan finansial tanpa audit.
+11. Jangan menghapus histori organisasi dan membership secara destruktif.
+12. Jangan mencampur platform permission dengan company permission.
+13. Jangan menganggap Company Admin otomatis dapat melihat semua informasi finansial.
+14. Jangan menganggap seluruh data dalam perusahaan memiliki tingkat sensitivitas yang sama.
+15. Pisahkan rekomendasi, asumsi, dan keputusan yang telah disetujui.
+
+Semua desain harus dapat diturunkan ke PostgreSQL, Supabase RLS, Next.js, API, dan automated test.
+
+---
+
+### 24. SELF-REVIEW
+
+Sebelum menyelesaikan dokumen, verifikasi:
+
+- Apakah tenant isolation sudah konsisten?
+- Apakah satu user dapat memiliki banyak membership?
+- Apakah role dapat berbeda di setiap perusahaan?
+- Apakah scope department/project dapat dibatasi?
+- Apakah approval dan SOD sudah dirancang?
+- Apakah company bootstrap aman?
+- Apakah company switching aman?
+- Apakah RLS menjadi enforcement di database?
+- Apakah storage ikut memiliki tenant isolation?
+- Apakah audit log cukup untuk menelusuri aktivitas finansial?
+- Apakah service role terlindungi?
+- Apakah seluruh ancaman utama memiliki mitigasi dan test?
+- Apakah desain ini sesuai dengan requirement Tahap 1 dan 2?
+
+Jika ditemukan kelemahan, perbaiki sebelum menyerahkan hasil.
+
+---
+
+### 25. INSTRUKSI AKHIR
+
+Mulai kerjakan **FINOVA — Tahap 3: Multi-Company Architecture, Organization Model, RBAC & Enterprise Security**.
+
+Hasilkan dokumen arsitektur yang komprehensif, terperinci, konsisten, dan siap diterjemahkan menjadi implementasi.
+
+Jangan langsung membuat seluruh migration SQL dan kode aplikasi sebelum desainnya selesai direview.
+
+Jika dokumen Tahap 1 dan 2 belum tersedia, jangan berpura-pura sudah membacanya. Nyatakan input yang tersedia, asumsi sementara, dan requirement yang perlu dikonfirmasi.
+
+Jika hasil terlalu panjang, pecah menjadi beberapa bagian tanpa menghilangkan detail.
+
+Pada akhir pekerjaan, berikan:
+1. Architecture blueprint.
+2. Matriks role dan permission.
+3. Matriks RLS.
+4. Organization model.
+5. Threat model.
+6. Security test matrix.
+7. Architecture decisions.
+8. Daftar risiko dan gap.
+9. Definition of Done Tahap 3.
+10. Daftar input yang dibutuhkan untuk Tahap 4.
+
+**Jangan melanjutkan ke Tahap 4 sebelum desain Tahap 3 selesai dan disetujui.**

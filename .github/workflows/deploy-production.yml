@@ -1,0 +1,86 @@
+name: FINOVA CD — Production Release (Approval Gated)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release version tag (e.g., v1.0.0)'
+        required: true
+        type: string
+      backup_checkpoint_id:
+        description: 'Verified pre-release database backup/PITR checkpoint ID'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  pre-release-gates:
+    name: Immutable Build, Security Audit & Test Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: bun audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finova-dist-prod-${{ github.ref_name }}
+          path: dist/
+          retention-days: 30
+
+  production-deploy:
+    name: Production Release (Requires Manual Approval)
+    needs: pre-release-gates
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify release backup checkpoint input
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -z "${{ inputs.backup_checkpoint_id }}" ]; then
+            echo "ERROR: Verified backup_checkpoint_id is mandatory for production releases."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Apply forward-compatible production migrations
+        if: ${{ secrets.PROD_DATABASE_URL != '' }}
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: bash scripts/ops/db-migrate.sh
+
+      - name: Trigger production deployment hook
+        if: ${{ vars.PROD_DEPLOY_WEBHOOK_URL != '' }}
+        env:
+          PROD_DEPLOY_WEBHOOK_URL: ${{ vars.PROD_DEPLOY_WEBHOOK_URL }}
+          PROD_DEPLOY_TOKEN: ${{ secrets.PROD_DEPLOY_TOKEN }}
+        run: |
+          curl -fsSL -X POST "$PROD_DEPLOY_WEBHOOK_URL" \
+            -H "Authorization: Bearer $PROD_DEPLOY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"ref\":\"${{ github.ref_name }}\",\"sha\":\"${{ github.sha }}\"}"
+
+      - name: Post-deploy production liveness & readiness verification
+        if: ${{ vars.PROD_APP_URL != '' }}
+        env:
+          PROD_APP_URL: ${{ vars.PROD_APP_URL }}
+        run: |
+          curl -fsSL "$PROD_APP_URL/api/health/live"
+          curl -fsSL "$PROD_APP_URL/api/health/ready"

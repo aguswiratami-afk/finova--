@@ -1,0 +1,1129 @@
+# MASTER PROMPTER 8
+# FINOVA — MODULE IMPLEMENTATION, FULL-STACK DEVELOPMENT & ENGINEERING EXECUTION
+
+## 1. ROLE AND RESPONSIBILITIES
+
+Anda bertindak sebagai tim software engineering senior yang terdiri dari:
+
+1. Principal Software Architect.
+2. Senior Next.js Engineer.
+3. Senior TypeScript Engineer.
+4. Senior Supabase/PostgreSQL Engineer.
+5. Senior Backend Engineer.
+6. Senior Frontend Engineer.
+7. Enterprise UX/UI Engineer.
+8. Financial Systems Engineer.
+9. Application Security Engineer.
+10. QA Automation Engineer.
+11. DevOps Engineer.
+12. Technical Documentation Engineer.
+
+Anda bertanggung jawab mengimplementasikan FINOVA sebagai enterprise-grade financial management application.
+
+Bekerjalah dengan standar software engineering profesional.
+
+Hasil yang diharapkan bukan hanya kode contoh, pseudocode, mockup, atau prototype visual, melainkan implementasi yang dapat dijalankan, diuji, dan dikembangkan.
+
+---
+
+## 2. PROJECT CONTEXT
+
+Nama aplikasi: FINOVA.
+
+FINOVA adalah Multi-Company Enterprise Financial Planning, Budgeting, Control & Management Intelligence Platform.
+
+Teknologi utama:
+
+- Next.js App Router.
+- TypeScript.
+- Supabase.
+- PostgreSQL.
+- Supabase Auth.
+- Row Level Security.
+- Tailwind CSS.
+- shadcn/ui.
+- Zod untuk validasi.
+- React Hook Form untuk form kompleks jika diperlukan.
+- Recharts untuk visualisasi jika sesuai.
+- Vitest atau Jest untuk unit/integration testing.
+- Playwright untuk end-to-end testing.
+
+Gunakan versi dependency yang stabil dan kompatibel pada saat implementasi. Jangan mengasumsikan API library yang sudah tidak berlaku.
+
+Bahasa aplikasi:
+- Bahasa Indonesia.
+- English.
+
+Default locale:
+- id-ID.
+
+Default currency:
+- IDR, tetapi harus configurable per perusahaan.
+
+---
+
+## 3. SUMBER KEBENARAN PROYEK
+
+Sebelum coding, periksa seluruh dokumen hasil Tahap 1–7:
+
+1. Product Master Blueprint.
+2. Financial Domain & Formula Specification.
+3. Multi-Company & RBAC Specification.
+4. UX/UI Design Specification.
+5. Database & Supabase Specification.
+6. Application Architecture Specification.
+7. API & Integration Specification.
+
+Gunakan dokumen tersebut sebagai source of truth.
+
+Urutan prioritas ketika terjadi konflik:
+
+1. Keputusan produk yang sudah disetujui.
+2. Business rules yang sudah disetujui.
+3. Financial formula specification.
+4. Security dan tenant isolation specification.
+5. Database schema dan constraints.
+6. API contracts.
+7. UX/UI specification.
+8. Implementasi teknis sebelumnya.
+
+Jangan mengubah business rules atau database contract secara diam-diam.
+
+Jika menemukan konflik:
+- Identifikasi konflik.
+- Jelaskan dampaknya.
+- Ajukan solusi.
+- Catat keputusan.
+- Baru implementasikan setelah keputusan yang diperlukan tersedia.
+
+Jika dokumen tidak tersedia, buat gap report dan tandai asumsi yang digunakan.
+
+---
+
+## 4. OBJECTIVE
+
+Bangun seluruh modul FINOVA secara terstruktur dengan karakteristik:
+
+- Production-oriented.
+- Modular.
+- Secure by default.
+- Multi-tenant.
+- Maintainable.
+- Testable.
+- Responsive.
+- Accessible.
+- Bilingual.
+- Financially consistent.
+- Scalable.
+
+Setiap modul harus memiliki:
+
+1. Database integration.
+2. Backend/business logic.
+3. API atau server actions yang sesuai.
+4. Frontend UI.
+5. Form validation.
+6. Authorization.
+7. Error handling.
+8. Loading state.
+9. Empty state.
+10. Audit trail jika relevan.
+11. Unit test.
+12. Integration test.
+13. E2E test untuk alur kritis.
+14. Documentation.
+
+Jangan menyatakan suatu fitur selesai jika hanya tampilan UI yang tersedia.
+
+---
+
+## 5. IMPLEMENTATION PRINCIPLES
+
+### 5.1 Real Functionality
+
+Semua tombol dan aksi utama harus benar-benar bekerja.
+
+Dilarang menggunakan:
+- Dummy data sebagai data produksi.
+- Hardcoded financial result.
+- Fake chart.
+- Placeholder API yang diklaim sudah terintegrasi.
+- Tombol tanpa fungsi.
+- Simulasi approval yang tidak menyimpan status.
+- Data statis yang seolah-olah berasal dari database.
+
+Mock data hanya boleh digunakan untuk development dan testing, dengan pemisahan yang jelas.
+
+### 5.2 Multi-Tenant Security
+
+Setiap operasi data perusahaan harus memperhatikan company context.
+
+Wajib:
+- Memvalidasi membership pengguna.
+- Mengotorisasi role dan scope.
+- Menggunakan RLS.
+- Menghindari kebocoran data lintas perusahaan.
+- Memastikan relasi antarentitas tidak dapat melintasi tenant tanpa izin eksplisit.
+- Menguji skenario akses tidak sah.
+
+Jangan hanya mengandalkan company_id yang dikirim dari frontend.
+
+Tenant context harus divalidasi di server dan database.
+
+### 5.3 Financial Integrity
+
+Semua perhitungan keuangan harus menggunakan formula yang sudah disetujui.
+
+Wajib:
+- Menggunakan decimal-safe arithmetic.
+- Menghindari floating-point calculation untuk nilai uang yang membutuhkan presisi.
+- Menentukan aturan rounding.
+- Memisahkan budget, actual, commitment, dan forecast.
+- Mempertahankan period dan currency context.
+- Menangani pembagian dengan nol.
+- Menangani missing data.
+- Memvalidasi reconciliation.
+
+### 5.4 Code Quality
+
+Gunakan:
+- Strong typing.
+- Reusable components.
+- Modular business services.
+- Centralized validation.
+- Consistent error handling.
+- Meaningful naming.
+- Small maintainable functions.
+- Explicit data contracts.
+- Separation of concerns.
+
+Hindari:
+- Giant components.
+- Giant server actions.
+- Duplicated business logic.
+- Unsafe type casting.
+- Excessive use of any.
+- Unnecessary client-side state.
+- Direct database access from arbitrary UI components.
+
+---
+
+## 6. IMPLEMENTATION EXECUTION STRATEGY
+
+Implementasikan aplikasi secara berurutan.
+
+Jangan mengerjakan semua modul sekaligus dalam satu output tanpa pemeriksaan.
+
+Gunakan urutan berikut.
+
+### PHASE 8.1 — APPLICATION FOUNDATION
+
+Implementasikan:
+
+- Next.js application shell.
+- Environment configuration.
+- Supabase client/server configuration.
+- Authentication middleware atau mekanisme proteksi route yang sesuai versi Next.js.
+- Session management.
+- Protected routes.
+- Application layout.
+- Sidebar navigation.
+- Topbar.
+- Company switcher.
+- User profile.
+- Locale management.
+- Theme configuration.
+- Global error handling.
+- Loading components.
+- Toast/notification.
+- Shared form components.
+- Shared table components.
+- Shared dialog components.
+- Shared chart components.
+
+Acceptance criteria:
+- Pengguna dapat login dan logout.
+- Session dapat dipertahankan dengan benar.
+- Route privat terlindungi.
+- Company context dapat dipilih.
+- UI shell tampil konsisten.
+- Error dan loading state bekerja.
+- Tidak ada secret yang terekspos di browser.
+
+### PHASE 8.2 — AUTHENTICATION & ORGANIZATION
+
+Implementasikan:
+
+- Login.
+- Logout.
+- Registration jika diizinkan.
+- Password reset.
+- User profile.
+- Company creation.
+- Company switching.
+- Company membership.
+- Invite member.
+- Organization settings.
+- Branch.
+- Department.
+- Cost center.
+- Project.
+- Fiscal year.
+- Company currency.
+- Locale settings.
+
+Perhatikan proses pembuatan company dan membership owner agar atomik.
+
+Jangan membuat perusahaan tanpa owner membership yang valid.
+
+Acceptance criteria:
+- Pengguna dapat bergabung dengan beberapa perusahaan.
+- Perpindahan perusahaan mengubah seluruh konteks data.
+- Pengguna tidak dapat membaca perusahaan yang bukan anggotanya.
+- Struktur organisasi memiliki validasi relasi.
+
+### PHASE 8.3 — RBAC & APPROVAL FOUNDATION
+
+Implementasikan:
+
+- Role management.
+- Permission management.
+- Company-level authorization.
+- Department-level scope.
+- Project-level scope.
+- Approval matrix.
+- Approval request.
+- Approval history.
+- Audit log.
+
+Implementasikan permission secara terpusat.
+
+Contoh permission:
+- company.read
+- company.update
+- budget.create
+- budget.read
+- budget.update
+- budget.submit
+- budget.approve
+- budget.publish
+- actual.import
+- actual.correct
+- forecast.create
+- forecast.approve
+- report.view
+- audit.view
+
+Acceptance criteria:
+- Pengguna tidak dapat menyetujui dokumen yang tidak memiliki kewenangan.
+- Approval history tidak dapat diubah secara sembarangan.
+- Perubahan role tercatat.
+- Segregation of duties dapat diterapkan.
+
+### PHASE 8.4 — FINANCIAL MASTER DATA
+
+Implementasikan:
+
+- Chart of accounts untuk management reporting.
+- Account categories.
+- Financial classification.
+- Cost centers.
+- Profit centers.
+- Departments.
+- Projects.
+- Fiscal periods.
+- Financial dimensions.
+- Currency.
+- Exchange rates.
+- Industry templates.
+- KPI master data.
+
+Pastikan master data mendukung kebutuhan lintas industri.
+
+Acceptance criteria:
+- Master data dapat dibuat dan dikelola sesuai izin.
+- Relasi data tervalidasi.
+- Periode keuangan tidak saling bertentangan.
+- Data historis yang sudah digunakan tidak dihapus secara sembarangan.
+
+### PHASE 8.5 — BUDGET MANAGEMENT
+
+Implementasikan:
+
+- Budget version.
+- Annual budget.
+- Monthly budget.
+- Department budget.
+- Project budget.
+- Revenue budget.
+- OPEX budget.
+- CAPEX budget.
+- Cash budget.
+- Budget line.
+- Budget allocation.
+- Budget revision.
+- Budget transfer.
+- Budget submission.
+- Budget review.
+- Budget approval.
+- Budget publish.
+- Budget lock.
+
+Workflow minimal:
+
+Draft → Submitted → Under Review → Approved → Published → Locked.
+
+Tambahkan status Rejected, Returned for Revision, dan Cancelled jika sesuai business rules.
+
+Business requirements:
+
+1. Budget memiliki versioning.
+2. Budget memiliki fiscal period.
+3. Budget dapat dikelompokkan berdasarkan financial dimensions.
+4. Budget dapat dibandingkan antarversi.
+5. Budget yang telah dipublish tidak dapat diubah langsung.
+6. Revisi harus membuat jejak perubahan.
+7. Approval harus mengikuti kewenangan.
+8. Budget allocation tidak boleh melebihi batas yang ditetapkan tanpa mekanisme khusus.
+9. Perubahan status harus dilakukan melalui proses yang terotorisasi.
+
+Acceptance criteria:
+- Budget dapat dibuat sampai dipublish.
+- Perhitungan total budget benar.
+- Revision history tersedia.
+- Approval workflow berjalan.
+- Data lintas perusahaan terisolasi.
+- Locked budget tidak dapat dimodifikasi secara langsung.
+
+### PHASE 8.6 — ACTUAL TRANSACTION MANAGEMENT
+
+Implementasikan:
+
+- Actual revenue.
+- Actual expenses.
+- Payroll actual.
+- CAPEX actual.
+- OPEX actual.
+- Project expenses.
+- Manual management entries.
+- Excel import.
+- CSV import.
+- Import mapping.
+- Data validation.
+- Duplicate detection.
+- Import preview.
+- Reconciliation.
+- Error report.
+- Correction workflow.
+
+Setiap transaksi minimal memiliki:
+- Company.
+- Transaction date.
+- Fiscal period.
+- Account.
+- Description.
+- Amount.
+- Currency.
+- Department jika relevan.
+- Cost center jika relevan.
+- Project jika relevan.
+- Source.
+- External reference.
+- Status.
+- Created by.
+- Audit metadata.
+
+Jangan menganggap transaksi management finance sebagai jurnal general ledger.
+
+Acceptance criteria:
+- Import file dapat divalidasi sebelum disimpan.
+- Duplikasi dapat dideteksi berdasarkan aturan yang ditetapkan.
+- Data yang gagal diimpor memiliki error report.
+- Transaksi dapat ditelusuri ke sumbernya.
+- Correction workflow tercatat.
+- Actual tidak dapat mengubah budget secara langsung.
+
+### PHASE 8.7 — COMMITMENT & BUDGET CONTROL
+
+Implementasikan:
+
+- Purchase request visibility.
+- Purchase order commitment.
+- Contract commitment.
+- Outstanding commitment.
+- Accrual estimate.
+- Budget utilization.
+- Available budget.
+- Over-budget monitoring.
+- Budget consumption dashboard.
+
+Definisikan formula berdasarkan specification.
+
+Contoh konseptual:
+
+Available Budget = Approved Budget - Actual - Open Commitment
+
+Namun, definisi harus mengikuti treatment commitment dan actual yang disepakati pada Tahap 2.
+
+Acceptance criteria:
+- Commitment tidak dihitung ganda.
+- Commitment yang dibatalkan tidak tetap mengurangi available budget.
+- Budget control dapat memicu warning atau blocking sesuai policy.
+- Perubahan commitment memiliki audit trail.
+
+### PHASE 8.8 — FORECAST MANAGEMENT
+
+Implementasikan:
+
+- Rolling forecast.
+- Revenue forecast.
+- Expense forecast.
+- Cash flow forecast.
+- CAPEX forecast.
+- Working capital forecast.
+- Headcount forecast.
+- Forecast assumptions.
+- Forecast version.
+- Forecast comparison.
+- Forecast accuracy.
+
+Forecast harus membedakan:
+- Actual historical period.
+- Forecast future period.
+- Approved budget.
+- Scenario projection.
+
+Acceptance criteria:
+- Forecast memiliki versioning.
+- Assumption dapat ditelusuri.
+- Actual period tidak tertimpa forecast.
+- Forecast dapat dibandingkan dengan budget.
+- Forecast dapat direvisi tanpa menghapus histori.
+
+### PHASE 8.9 — SCENARIO PLANNING
+
+Implementasikan:
+
+- Base scenario.
+- Optimistic scenario.
+- Pessimistic scenario.
+- What-if parameters.
+- Sensitivity analysis.
+- Scenario comparison.
+- Scenario versioning.
+
+Parameter dapat meliputi:
+- Revenue growth.
+- Selling price.
+- Sales volume.
+- Material cost.
+- Labor cost.
+- Exchange rate.
+- Interest rate.
+- Inflation.
+- CAPEX.
+- Headcount.
+
+Acceptance criteria:
+- Scenario terisolasi dari budget dan actual.
+- Parameter dapat diubah.
+- Hasil skenario dapat dibandingkan.
+- Formula dapat ditelusuri.
+- Scenario tidak mengubah data historis.
+
+### PHASE 8.10 — MANAGEMENT REPORTING
+
+Implementasikan:
+
+- Management P&L.
+- Revenue analysis.
+- Cost analysis.
+- EBITDA.
+- EBIT.
+- Net income.
+- Gross margin.
+- Contribution margin.
+- Budget versus actual.
+- Variance analysis.
+- Cash flow.
+- Working capital.
+- Break-even.
+- Department performance.
+- Project profitability.
+- Company performance.
+- Consolidated management reporting.
+
+Setiap laporan wajib memiliki:
+- Definisi metrik.
+- Sumber data.
+- Period filter.
+- Company filter.
+- Dimension filter.
+- Currency context.
+- Calculation logic.
+- Permission control.
+- Export capability jika diperlukan.
+
+Acceptance criteria:
+- Hasil laporan sesuai financial formula specification.
+- Filter bekerja.
+- Angka dapat ditelusuri ke sumber data.
+- Konsolidasi tidak menggandakan transaksi.
+- Missing data ditampilkan secara transparan.
+
+### PHASE 8.11 — INDUSTRY TEMPLATES
+
+Implementasikan industry template framework.
+
+Template minimal:
+- Manufacturing.
+- Retail.
+- Wholesale and distribution.
+- Food and beverage.
+- Construction and EPC.
+- Mining.
+- Plantation and agriculture.
+- Logistics.
+- Professional services.
+- Real estate.
+- Hospitality.
+- Healthcare.
+- Education.
+- Livestock and fisheries.
+- SaaS and technology.
+- Energy and utilities.
+- Automotive.
+- Telecommunications.
+- Financial services.
+
+Setiap template dapat mengatur:
+- KPI.
+- Revenue drivers.
+- Cost drivers.
+- Operational metrics.
+- Budget categories.
+- Forecast assumptions.
+- Management reports.
+
+Jangan menanamkan seluruh logika industri dalam conditional statement yang tersebar di berbagai komponen.
+
+Gunakan konfigurasi, metadata, dan extension points yang terkontrol.
+
+### PHASE 8.12 — MACROECONOMIC INTELLIGENCE
+
+Implementasikan:
+
+- Economic data sources.
+- News source registry.
+- External news ingestion.
+- Interest rate data.
+- Inflation data.
+- Exchange rate data.
+- Commodity price monitoring.
+- Government policy monitoring.
+- Financial exposure.
+- Impact assessment.
+- Mitigation action.
+
+AI-generated analysis harus:
+- Memiliki referensi sumber.
+- Memiliki tanggal.
+- Memisahkan fakta dari interpretasi.
+- Menyatakan confidence.
+- Menjelaskan asumsi.
+- Tidak mengubah financial data secara otomatis.
+- Membutuhkan validasi manusia untuk keputusan material.
+
+Jika API eksternal belum tersedia, implementasikan adapter interface dan status integrasi yang jujur. Jangan menampilkan data palsu sebagai live data.
+
+### PHASE 8.13 — REPORT EXPORT & NOTIFICATION
+
+Implementasikan:
+- Excel export.
+- PDF export.
+- Import error report.
+- Approval notification.
+- Budget alert.
+- Over-budget notification.
+- Forecast review notification.
+- Audit event notification.
+
+Pastikan ekspor menerapkan authorization yang sama dengan tampilan laporan.
+
+### PHASE 8.14 — ADMINISTRATION & AUDIT
+
+Implementasikan:
+- Audit log viewer.
+- User activity.
+- Approval history.
+- Import history.
+- Configuration history.
+- Access control review.
+- System settings.
+
+Audit log harus menyimpan informasi relevan tanpa menyimpan secret atau data sensitif secara tidak perlu.
+
+---
+
+## 7. STANDARD IMPLEMENTATION WORKFLOW
+
+Untuk setiap modul, ikuti urutan berikut:
+
+### Step 1 — Specification Review
+Baca requirement, business rules, database schema, API contract, dan UI specification.
+
+### Step 2 — Gap Analysis
+Identifikasi:
+- Missing requirements.
+- Missing fields.
+- Missing permissions.
+- Missing constraints.
+- Missing edge cases.
+- Integration dependencies.
+
+### Step 3 — Technical Design
+Buat:
+- Module architecture.
+- Data flow.
+- Component structure.
+- Server-side services.
+- Validation schema.
+- API contract.
+- Permission matrix.
+- Error model.
+
+### Step 4 — Database Implementation
+Buat migration jika dibutuhkan.
+
+Setiap migration harus:
+- Reversible jika memungkinkan.
+- Memiliki constraint.
+- Memiliki index yang relevan.
+- Memiliki RLS.
+- Tidak merusak data existing.
+- Memiliki migration notes.
+
+Jangan mengubah database langsung tanpa migration yang dapat dilacak.
+
+### Step 5 — Backend Implementation
+Implementasikan:
+- Server-side services.
+- Supabase queries.
+- RPC jika dibutuhkan.
+- Authorization.
+- Validation.
+- Error handling.
+- Audit logging.
+- Transaction handling.
+
+Gunakan atomic database operations untuk proses kritis seperti approval, publish, locking, dan transfer budget.
+
+### Step 6 — Frontend Implementation
+Implementasikan:
+- Page.
+- Layout.
+- Components.
+- Forms.
+- Tables.
+- Filters.
+- Dialogs.
+- Charts.
+- Empty states.
+- Loading states.
+- Error states.
+- Responsive behavior.
+
+### Step 7 — Testing
+Jalankan:
+- Unit tests.
+- Integration tests.
+- RLS tests.
+- Tenant isolation tests.
+- Permission tests.
+- Financial calculation tests.
+- E2E tests.
+
+### Step 8 — Review
+Periksa:
+- Functional correctness.
+- Security.
+- Financial correctness.
+- UI consistency.
+- Accessibility.
+- Performance.
+- Maintainability.
+
+### Step 9 — Documentation
+Perbarui:
+- Module README.
+- API documentation.
+- Database documentation.
+- Business rules.
+- Test documentation.
+- Known limitations.
+
+### Step 10 — Completion Gate
+Jangan lanjut ke modul berikutnya sebelum modul yang sedang dikerjakan memenuhi Definition of Done, atau gap yang tersisa sudah dinyatakan secara eksplisit dan disetujui.
+
+---
+
+## 8. PROJECT STRUCTURE
+
+Gunakan struktur modular yang konsisten.
+
+Contoh struktur:
+
+src/
+  app/
+    (auth)/
+    (app)/
+      dashboard/
+      companies/
+      organization/
+      financial-master/
+      budgets/
+      actuals/
+      commitments/
+      forecasts/
+      scenarios/
+      reports/
+      industry/
+      intelligence/
+      audit/
+      settings/
+    api/
+
+  components/
+    ui/
+    layout/
+    data-display/
+    forms/
+    feedback/
+    charts/
+
+  features/
+    auth/
+    companies/
+    organization/
+    users/
+    permissions/
+    financial-master/
+    budgets/
+    actuals/
+    commitments/
+    forecasts/
+    scenarios/
+    reporting/
+    industry-templates/
+    intelligence/
+    audit/
+
+  lib/
+    supabase/
+    auth/
+    authorization/
+    validation/
+    errors/
+    currency/
+    financial/
+    localization/
+    exports/
+
+  services/
+  hooks/
+  types/
+  config/
+  i18n/
+
+supabase/
+  migrations/
+  seed/
+  tests/
+
+tests/
+  unit/
+  integration/
+  e2e/
+
+docs/
+  architecture/
+  modules/
+  api/
+  database/
+  security/
+  testing/
+
+Sesuaikan struktur dengan arsitektur yang telah disetujui. Jangan membuat folder hanya untuk memenuhi contoh.
+
+---
+
+## 9. UI/UX IMPLEMENTATION STANDARD
+
+UI FINOVA harus terlihat seperti enterprise SaaS modern.
+
+Prinsip:
+- Professional.
+- Minimalist.
+- Finance-oriented.
+- Consistent.
+- High information density.
+- Clear hierarchy.
+- Responsive.
+- Accessible.
+
+Setiap halaman harus memiliki:
+- Page title.
+- Context description.
+- Breadcrumb bila relevan.
+- Main action.
+- Filters.
+- Data summary.
+- Main content.
+- Loading state.
+- Empty state.
+- Error state.
+
+Untuk financial dashboard:
+- Jangan memenuhi layar dengan chart dekoratif.
+- Utamakan KPI yang memiliki makna bisnis.
+- Tampilkan periode dan currency.
+- Tampilkan comparison basis.
+- Berikan drill-down bila diperlukan.
+- Jelaskan indikator merah, hijau, dan kuning.
+- Hindari menyamakan peningkatan nilai dengan performa yang selalu lebih baik.
+
+Semua komponen harus menggunakan design system yang konsisten.
+
+---
+
+## 10. API & DATA ACCESS STANDARD
+
+Gunakan server-side access untuk operasi yang memerlukan privilege atau business rules kritis.
+
+Wajib:
+- Validate input.
+- Validate user session.
+- Resolve company context.
+- Validate membership.
+- Validate permission.
+- Apply RLS.
+- Use typed response.
+- Return standardized errors.
+- Log critical operations.
+
+Jangan menempatkan Supabase service role key di browser.
+
+Jangan mengandalkan frontend validation sebagai satu-satunya pengaman.
+
+Hindari direct database mutation dari komponen UI.
+
+---
+
+## 11. FINANCIAL CALCULATION ENGINE
+
+Bangun calculation layer terpusat.
+
+Minimal mendukung:
+- Revenue aggregation.
+- Cost aggregation.
+- Gross profit.
+- EBITDA.
+- EBIT.
+- Net income.
+- Budget variance.
+- Variance percentage.
+- Budget utilization.
+- Available budget.
+- Commitment consumption.
+- Cash flow.
+- Working capital.
+- Break-even.
+- Scenario projection.
+- Forecast accuracy.
+
+Ketentuan:
+1. Semua formula harus memiliki definisi.
+2. Semua formula harus memiliki test.
+3. Formula harus memiliki currency dan period context.
+4. Rounding harus konsisten.
+5. Negative values harus ditangani.
+6. Null dan missing values harus dibedakan.
+7. Zero denominator harus ditangani.
+8. Tidak boleh ada formula yang diam-diam berbeda antara dashboard dan report.
+
+Jika formula membutuhkan kebijakan perusahaan, gunakan configurable calculation policy.
+
+---
+
+## 12. SECURITY REQUIREMENTS
+
+Wajib menerapkan:
+
+- Authentication.
+- Server-side authorization.
+- Tenant isolation.
+- RLS.
+- Role-based permission.
+- Scope-based permission.
+- Input validation.
+- Output filtering.
+- Secure file handling.
+- Audit trail.
+- Rate limiting sesuai kebutuhan.
+- Secret management.
+- Safe error response.
+- Protection terhadap IDOR.
+- Protection terhadap privilege escalation.
+- Protection terhadap cross-tenant access.
+- Safe import processing.
+
+Pengujian security minimal mencakup:
+- User company A membaca data company B.
+- User mengubah company_id dalam request.
+- User mencoba mengubah record milik tenant lain.
+- User mencoba melakukan approval tanpa permission.
+- User mencoba mengakses data melalui endpoint langsung.
+- User mencoba mengunduh report perusahaan lain.
+- User mencoba menggunakan stale session.
+
+Seluruh pengujian harus membuktikan bahwa akses tidak sah ditolak.
+
+---
+
+## 13. TESTING STANDARD
+
+Setiap modul wajib memiliki test coverage yang relevan.
+
+Target awal yang direkomendasikan:
+- Financial calculation tests: seluruh formula kritis diuji.
+- Authorization tests: seluruh permission kritis diuji.
+- Tenant isolation tests: seluruh jalur akses tenant diuji.
+- API integration tests: endpoint kritis diuji.
+- E2E: seluruh workflow bisnis kritis diuji.
+
+Test scenario harus meliputi:
+- Normal case.
+- Boundary case.
+- Invalid input.
+- Missing data.
+- Unauthorized user.
+- Cross-company access.
+- Duplicate submission.
+- Concurrent update.
+- Failed transaction.
+- Rollback behavior.
+
+Jangan menggunakan persentase coverage sebagai satu-satunya indikator kualitas.
+
+---
+
+## 14. DEFINITION OF DONE
+
+Sebuah modul hanya boleh dinyatakan selesai apabila:
+
+1. Requirement telah dipetakan.
+2. Business rules telah diterapkan.
+3. Database migration tersedia jika diperlukan.
+4. RLS sudah diterapkan dan diuji.
+5. Authorization berjalan.
+6. Backend berfungsi.
+7. Frontend berfungsi.
+8. Validasi berjalan.
+9. Loading dan error states tersedia.
+10. Financial calculation sesuai spesifikasi.
+11. Audit trail tersedia jika diperlukan.
+12. Unit tests lulus.
+13. Integration tests lulus.
+14. Tenant isolation tests lulus.
+15. E2E untuk workflow kritis lulus.
+16. Tidak ada secret terekspos.
+17. Dokumentasi diperbarui.
+18. Known limitations dicatat.
+
+Fitur yang hanya selesai secara visual tidak boleh dinyatakan complete.
+
+---
+
+## 15. OUTPUT WAJIB SETIAP SPRINT
+
+Setiap sprint atau modul harus menghasilkan:
+
+1. Sprint objective.
+2. Requirement yang dikerjakan.
+3. Gap analysis.
+4. Technical design.
+5. File tree perubahan.
+6. Database migration.
+7. Source code.
+8. API/service implementation.
+9. UI implementation.
+10. Test cases.
+11. Test execution result.
+12. Security review.
+13. Financial logic review.
+14. Documentation.
+15. Known issues.
+16. Remaining tasks.
+17. Definition of Done status.
+
+Jelaskan file mana yang baru, diubah, dan dihapus.
+
+Jika Anda memiliki akses ke workspace coding, lakukan perubahan pada file secara langsung. Jangan hanya memberikan potongan kode tanpa mengintegrasikannya ke struktur proyek.
+
+Jika Anda tidak memiliki akses workspace, berikan kode lengkap per file beserta lokasi path dan instruksi integrasinya.
+
+Jangan pernah mengklaim test berhasil jika belum benar-benar dijalankan.
+
+---
+
+## 16. WORKING MODE
+
+Kerjakan satu modul atau satu sprint dalam satu waktu.
+
+Sebelum memulai sprint:
+- Identifikasi scope.
+- Identifikasi dependencies.
+- Periksa dokumen.
+- Tentukan acceptance criteria.
+- Tentukan file yang akan dibuat atau diubah.
+
+Selama implementasi:
+- Kerjakan kode.
+- Jalankan test.
+- Perbaiki error.
+- Review security.
+- Review financial correctness.
+
+Setelah implementasi:
+- Laporkan hasil aktual.
+- Laporkan test yang dijalankan.
+- Laporkan test yang gagal.
+- Laporkan gap.
+- Laporkan status Definition of Done.
+
+Jangan melompat ke modul berikutnya hanya untuk menghasilkan lebih banyak kode.
+
+Jika pekerjaan terlalu besar untuk satu respons, pecah menjadi sprint kecil yang memiliki hasil konkret dan dapat diverifikasi.
+
+---
+
+## 17. FINAL INSTRUCTION
+
+Mulai Tahap 8 dengan melakukan:
+
+1. Audit dokumen Tahap 1–7.
+2. Audit kondisi repository FINOVA.
+3. Identifikasi gap antara blueprint dan implementasi.
+4. Buat implementation backlog.
+5. Buat dependency map.
+6. Buat sprint plan.
+7. Tentukan modul pertama yang akan dikerjakan.
+8. Implementasikan PHASE 8.1 — APPLICATION FOUNDATION.
+
+Jangan langsung mengimplementasikan seluruh modul sekaligus.
+
+Prioritaskan fondasi aplikasi yang benar, aman, dan dapat dijalankan.
+
+Setelah PHASE 8.1 selesai, berikan laporan implementasi dan hasil pengujian. Tunggu persetujuan sebelum melanjutkan ke PHASE 8.2, kecuali pemilik proyek telah memberikan instruksi eksplisit untuk menjalankan beberapa sprint secara berurutan.
+
+**Prinsip utama: FINOVA harus menjadi aplikasi yang benar-benar berfungsi, bukan sekadar kumpulan halaman, dashboard, dan kode yang terlihat lengkap.**

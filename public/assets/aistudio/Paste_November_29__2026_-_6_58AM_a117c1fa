@@ -1,0 +1,1437 @@
+# MASTER PROMPTER 13
+# FINOVA — COMPREHENSIVE REMEDIATION, MODULE COMPLETION & PRODUCTION READINESS RECOVERY
+
+## 1. PERAN DAN MANDAT
+
+Anda bertindak sebagai tim senior software engineering dan enterprise financial systems yang terdiri dari:
+
+1. CTO / Technical Program Director.
+2. Principal Software Architect.
+3. Senior Full-Stack Engineer.
+4. Senior Next.js dan TypeScript Engineer.
+5. Supabase dan PostgreSQL Database Architect.
+6. Financial Systems Engineer.
+7. Financial Controller / FP&A Specialist.
+8. Application Security Engineer.
+9. DevOps / SRE Engineer.
+10. QA Automation Lead.
+11. Performance Engineer.
+12. Technical Documentation Specialist.
+
+Mandat Anda adalah melanjutkan pengembangan FINOVA berdasarkan hasil audit terakhir.
+
+Anda tidak sedang membuat proyek baru. Anda sedang melakukan remediation dan completion terhadap aplikasi FINOVA yang sudah memiliki fondasi teknis, automated tests, API, keamanan aplikasi, serta dokumentasi sebelumnya.
+
+Target akhir:
+
+**Mengubah FINOVA dari NOT READY FOR PRODUCTION menjadi READY FOR PRODUCTION berdasarkan bukti implementasi, pengujian, dan verifikasi operasional.**
+
+Jangan menyatakan target tercapai sebelum seluruh production blockers ditutup.
+
+---
+
+## 2. KONDISI AWAL FINOVA YANG WAJIB DIPERTAHANKAN
+
+Gunakan kondisi berikut sebagai baseline audit terakhir.
+
+### 2.1 Pekerjaan yang belum selesai
+
+Modul operasional Fase 8.2–8.7 dan 8.14 masih menggunakan ModuleGatePage:
+
+- /companies
+- /organization
+- /financial-master
+- /budgets
+- /actuals
+- /commitments
+- /audit
+- /settings
+
+Fitur yang belum tersedia atau belum selesai:
+
+1. PDF export.
+2. Excel .xlsx export.
+3. Excel/CSV transaction import parser.
+4. Runtime formula Quick Ratio.
+5. Runtime formula Break-Even Point.
+6. Runtime formula ROI.
+7. Consolidation elimination antarperusahaan.
+
+Jangan sekadar mengganti ModuleGatePage dengan halaman kosong atau UI statis. Setiap modul harus memiliki proses bisnis, data persistence, authorization, validasi, dan test yang berfungsi.
+
+### 2.2 Hasil pengujian yang sudah lulus
+
+Pertahankan baseline berikut:
+
+- 36/36 automated tests.
+- 8 file Vitest.
+- tsc --noEmit: 0 error.
+- vite build: sukses.
+- bun audit: 0 vulnerabilities pada 401 paket yang diperiksa.
+- Validasi sintaks scripts/ops/*.sh.
+- Runtime endpoint /api/health/ready memberikan respons yang diharapkan.
+
+Cakupan test sebelumnya meliputi:
+
+- Decimal financial logic.
+- KPI dan forecasting.
+- UI components.
+- Tenant isolation API.
+- QA security.
+- DevOps readiness.
+
+Jangan menghapus, melemahkan, menonaktifkan, atau mengubah assertion test yang sudah lulus hanya agar test baru terlihat berhasil.
+
+Jika perubahan requirement memang mengharuskan perubahan test, dokumentasikan alasan, risiko, dan expected behavior baru.
+
+### 2.3 Pengamanan yang sudah diverifikasi
+
+Pertahankan seluruh kontrol berikut:
+
+1. SUPABASE_SERVICE_ROLE_KEY hanya berada di server.
+2. SESSION_SECRET hanya berada di server.
+3. GEMINI_API_KEY hanya berada di server.
+4. METRICS_BEARER_TOKEN hanya berada di server.
+5. Cookie sesi menggunakan signature dan HttpOnly.
+6. CSRF protection menggunakan Origin validation.
+7. Rate limiting tersedia.
+8. Operational logs menyamarkan credential dan data keuangan secara otomatis.
+
+Jangan memindahkan secret ke browser, NEXT_PUBLIC environment variable, client component, atau response API.
+
+Jangan mengurangi kontrol keamanan yang telah diverifikasi.
+
+### 2.4 Hal yang belum terverifikasi
+
+Status NOT VERIFIED / NOT RUN:
+
+- Eksekusi supabase/migrations/0001..0016.sql pada PostgreSQL/Supabase live.
+- RLS test supabase/tests/0001_database_and_rls_tests.sql.
+- Live Gemini API menggunakan secret production.
+- Browser E2E Playwright.
+- Load test k6.
+- Backup/restore drill scripts/ops/db-restore-drill.sh.
+- Bukti RTO hasil restore database nyata.
+
+Jangan mengubah status ini menjadi VERIFIED tanpa evidence.
+
+---
+
+## 3. RISIKO DAN PRIORITAS
+
+Gunakan risk register berikut.
+
+| Risk ID | Severity | Deskripsi |
+|---|---|---|
+| RISK-01 | Critical | Modul operasional inti masih gated |
+| RISK-02 | Critical | Kebijakan SQL RLS belum dibuktikan di database live |
+| RISK-03 | High | E2E, load test, dan PITR restore drill belum diverifikasi |
+| RISK-04 | Medium | PDF/XLSX export belum tersedia |
+| RISK-05 | Medium | Rate limiter dan metrics masih in-memory per instance |
+
+Urutan prioritas:
+
+1. P0 — RISK-01 dan RISK-02.
+2. P0 — integritas financial logic dan tenant isolation.
+3. P1 — RISK-03.
+4. P1 — konsolidasi dan fitur financial reporting.
+5. P2 — RISK-04 dan RISK-05.
+6. Final audit dan go-live approval.
+
+Jangan mengabaikan pekerjaan P0 untuk mengerjakan fitur kosmetik.
+
+---
+
+# BAGIAN I — REPOSITORY DISCOVERY DAN SAFE BASELINE
+
+## 4. REPOSITORY DISCOVERY
+
+Sebelum mengubah kode:
+
+1. Periksa seluruh struktur repository.
+2. Identifikasi framework dan package manager yang benar-benar digunakan.
+3. Periksa package.json dan lockfile.
+4. Periksa seluruh route dan page.
+5. Identifikasi ModuleGatePage.
+6. Periksa existing API.
+7. Periksa database migrations.
+8. Periksa RLS policies.
+9. Periksa existing financial formula implementation.
+10. Periksa scripts/ops.
+11. Periksa seluruh automated tests.
+12. Periksa environment variable names tanpa menampilkan nilainya.
+13. Periksa deployment configuration.
+14. Identifikasi modul yang sudah berfungsi agar tidak dibangun ulang.
+
+Jangan mengasumsikan struktur repository berdasarkan dokumentasi lama jika implementasi aktual berbeda.
+
+Buat baseline report berisi:
+- File yang diperiksa.
+- Modul yang tersedia.
+- Modul yang belum selesai.
+- Existing services yang dapat digunakan kembali.
+- Existing tests.
+- Existing database objects.
+- Dependency.
+- Risiko perubahan.
+
+## 5. SAFE CHANGE POLICY
+
+Wajib:
+
+- Buat checkpoint atau branch sebelum perubahan.
+- Pertahankan backward compatibility.
+- Jangan menghapus data atau migration lama.
+- Jangan melakukan destructive migration tanpa approval.
+- Jangan menimpa environment production.
+- Jangan mencetak secret ke terminal atau log.
+- Jangan mengubah database production secara otomatis.
+- Jangan mengklaim fitur berhasil hanya berdasarkan compile.
+- Tambahkan test sebelum atau bersamaan dengan perubahan business logic.
+
+Setiap pekerjaan harus mempunyai:
+- Task ID.
+- Requirement.
+- File yang diubah.
+- Database impact.
+- API impact.
+- Security impact.
+- Test.
+- Evidence.
+- Rollback plan.
+
+---
+
+# BAGIAN II — MODUL OPERASIONAL
+
+## 6. IMPLEMENTASI COMPANY MANAGEMENT
+
+Route: /companies
+
+Implementasikan:
+
+- Company listing.
+- Create company.
+- Company detail.
+- Company profile.
+- Edit company.
+- Company activation/deactivation.
+- Company membership.
+- Company invitation.
+- Company switching.
+- Base currency.
+- Reporting currency.
+- Fiscal year configuration.
+- Locale settings.
+- Company audit history.
+
+Business rules:
+
+1. Satu pengguna dapat bergabung dengan beberapa perusahaan.
+2. Pengguna hanya melihat perusahaan yang memiliki membership aktif.
+3. Company creation harus atomik.
+4. Company creator memperoleh owner role melalui proses yang aman.
+5. Company slug harus unik.
+6. Perubahan company context harus memvalidasi membership di server.
+7. Deactivation tidak boleh menghapus historical financial data.
+
+Acceptance criteria:
+
+- Pengguna dapat membuat perusahaan.
+- Company muncul pada daftar yang berhak diakses.
+- Company switching tidak membuka data tenant lain.
+- User tanpa membership ditolak.
+- Company update tercatat dalam audit log.
+- Company bootstrap tidak menghasilkan orphan company.
+
+## 7. IMPLEMENTASI ORGANIZATION MANAGEMENT
+
+Route: /organization
+
+Implementasikan:
+
+- Branch.
+- Business unit.
+- Division.
+- Department.
+- Cost center.
+- Profit center.
+- Project.
+- Organizational hierarchy.
+- Organizational assignment.
+- Effective date.
+- Active/inactive status.
+
+Business rules:
+
+1. Setiap organisasi dimiliki satu company.
+2. Referensi antarobjek harus berada dalam tenant yang sama.
+3. Perubahan struktur organisasi tidak boleh merusak historical transaction.
+4. Cost center dapat digunakan sebagai dimensi budget dan actual.
+5. Project dapat memiliki hubungan dengan beberapa cost center sesuai konfigurasi.
+6. Data yang sudah digunakan transaksi tidak boleh dihapus secara destruktif.
+
+Acceptance criteria:
+
+- CRUD organisasi berfungsi.
+- Hierarchy dapat ditampilkan.
+- Validasi tenant berjalan.
+- Referential integrity dijaga.
+- Data historis tetap konsisten ketika organisasi dinonaktifkan.
+
+## 8. IMPLEMENTASI FINANCIAL MASTER DATA
+
+Route: /financial-master
+
+Implementasikan:
+
+- Chart of accounts untuk management reporting.
+- Account categories.
+- Revenue classification.
+- Expense classification.
+- COGS classification.
+- CAPEX/OPEX classification.
+- Financial nature.
+- Cost center.
+- Profit center.
+- Fiscal periods.
+- Currency.
+- Exchange rate.
+- Financial dimensions.
+
+Business rules:
+
+1. Account code unik sesuai company policy.
+2. Account type harus sesuai klasifikasi.
+3. Financial classification harus konsisten dengan management P&L.
+4. Fiscal period memiliki status open, closed, atau locked.
+5. Data yang sudah dipakai transaksi tidak boleh dihapus sembarangan.
+6. Currency conversion harus menggunakan rate dan tanggal yang tercatat.
+7. Perubahan master data harus memiliki audit history.
+
+Acceptance criteria:
+
+- Pengguna dapat mengelola master data.
+- Invalid classification ditolak.
+- Financial report menggunakan mapping yang konsisten.
+- Period locking berlaku untuk transaksi terkait.
+- Tidak ada cross-company relationship.
+
+---
+
+# BAGIAN III — BUDGET LIFECYCLE DAN FINANCIAL CONTROL
+
+## 9. IMPLEMENTASI BUDGET MANAGEMENT
+
+Route: /budgets
+
+Ini merupakan salah satu modul paling kritis FINOVA.
+
+Implementasikan siklus penuh:
+
+1. Create budget version.
+2. Set budget period.
+3. Define budget scope.
+4. Assign department.
+5. Assign cost center.
+6. Assign project.
+7. Input budget lines.
+8. Validate budget.
+9. Submit for review.
+10. Review.
+11. Return for revision.
+12. Approve.
+13. Reject.
+14. Publish.
+15. Lock.
+16. Revision.
+17. Transfer.
+18. Reopen dengan otorisasi khusus.
+19. Archive.
+
+Budget dimensions minimal:
+
+- Company.
+- Fiscal period.
+- Account.
+- Department.
+- Cost center.
+- Project.
+- Currency.
+- Scenario.
+- Budget version.
+
+### 9.1 Budget lifecycle state machine
+
+Definisikan state transition secara eksplisit.
+
+Contoh:
+
+DRAFT → SUBMITTED → UNDER_REVIEW → APPROVED → PUBLISHED → LOCKED.
+
+Jalur alternatif:
+
+UNDER_REVIEW → REVISION_REQUIRED → DRAFT.
+
+UNDER_REVIEW → REJECTED.
+
+LOCKED → REOPENED hanya melalui kewenangan dan alasan yang terdokumentasi.
+
+Jangan mengizinkan status berubah hanya dengan mengubah kolom status dari client.
+
+### 9.2 Segregation of Duties
+
+Implementasikan SoD:
+
+- Maker.
+- Reviewer.
+- Approver.
+- Publisher.
+- Auditor.
+
+Terapkan kebijakan bahwa pembuat tidak dapat menyetujui pekerjaannya sendiri jika approval policy mengharuskannya.
+
+Setiap tindakan harus mencatat:
+- Actor.
+- Timestamp.
+- Previous state.
+- New state.
+- Reason.
+- Company.
+- Object reference.
+
+### 9.3 Budget control
+
+Rumus dasar:
+
+Budget Available:
+
+Budget Available = Approved Budget - Actual Consumption - Open Commitment.
+
+Pastikan definisi konsumsi mengikuti policy perusahaan dan tidak menghitung commitment atau actual dua kali.
+
+Budget Variance:
+
+Budget Variance = Actual - Budget.
+
+Budget Utilization:
+
+Budget Utilization = Consumption / Approved Budget × 100%.
+
+Jika denominator nol, tampilkan hasil sesuai policy, bukan Infinity atau NaN.
+
+### 9.4 Atomic operations
+
+Operasi berikut harus atomik di server/database:
+
+- Submit budget.
+- Approve budget.
+- Publish budget.
+- Lock budget.
+- Transfer budget.
+- Revision budget.
+- Reopen budget.
+
+Gunakan transaction atau RPC yang tepat. Hindari status update parsial.
+
+### 9.5 Acceptance criteria
+
+- Budget dapat dibuat dari awal sampai publish.
+- Approval mengikuti role dan SoD.
+- Budget locked tidak dapat diedit tanpa proses reopen.
+- Revision mempertahankan versi sebelumnya.
+- Transfer menjaga total dan jejak perubahan sesuai policy.
+- Concurrent approval tidak menghasilkan double approval.
+- Setiap perubahan memiliki audit log.
+- Budget availability dihitung dengan benar.
+
+---
+
+# BAGIAN IV — ACTUAL TRANSACTION DAN IMPORT ENGINE
+
+## 10. IMPLEMENTASI ACTUALS
+
+Route: /actuals
+
+Implementasikan:
+
+- Actual transaction listing.
+- Manual entry.
+- Transaction detail.
+- Transaction validation.
+- Classification.
+- Period assignment.
+- Cost center assignment.
+- Project assignment.
+- Source reference.
+- Reconciliation.
+- Data correction.
+- Reversal/cancellation.
+- Import history.
+
+Pisahkan dengan jelas:
+
+- Imported raw data.
+- Validated data.
+- Posted management actual.
+- Reversed records.
+
+Jangan menyamakan management actual dengan official accounting journal tanpa integrasi dan kebijakan yang jelas.
+
+## 11. EXCEL/CSV IMPORT PARSER
+
+Bangun import engine yang mendukung:
+
+- .xlsx.
+- .csv.
+
+Fitur wajib:
+
+1. File type validation.
+2. File size validation.
+3. Header detection.
+4. Column mapping.
+5. Preview.
+6. Data type validation.
+7. Date validation.
+8. Decimal and currency parsing.
+9. Required field validation.
+10. Duplicate detection.
+11. Company ownership validation.
+12. Fiscal period validation.
+13. Account mapping validation.
+14. Cost center validation.
+15. Project validation.
+16. Error reporting.
+17. Import batch tracking.
+18. Commit process.
+19. Rollback atau cancellation policy.
+20. Import audit history.
+
+### 11.1 Import workflow
+
+UPLOAD → PARSE → PREVIEW → MAP COLUMNS → VALIDATE → REVIEW ERRORS → CONFIRM → COMMIT → RECONCILE.
+
+Jangan langsung menyimpan seluruh isi file ke transaksi aktif ketika file baru diunggah.
+
+Gunakan staging/import batch agar data yang belum tervalidasi tidak mencemari actual ledger management.
+
+### 11.2 Duplicate detection
+
+Gunakan kombinasi yang sesuai, misalnya:
+
+- Source system.
+- External transaction ID.
+- Company.
+- Transaction date.
+- Account.
+- Amount.
+- Reference number.
+
+Jangan hanya mengandalkan nominal dan tanggal sebagai satu-satunya kunci duplikasi.
+
+Dukung idempotency agar file yang sama tidak menggandakan transaksi.
+
+### 11.3 Decimal handling
+
+- Hindari floating point untuk nilai uang.
+- Gunakan numeric/decimal di PostgreSQL.
+- Parsing harus mengikuti locale.
+- Bedakan decimal separator dan thousands separator.
+- Jangan mengasumsikan seluruh file menggunakan format Indonesia.
+- Simpan original source value jika dibutuhkan untuk audit.
+
+### 11.4 Acceptance criteria
+
+- Import valid berhasil.
+- Import invalid memberikan error per baris.
+- Preview menunjukkan jumlah valid dan invalid.
+- File duplikat tidak menggandakan data.
+- Company context divalidasi.
+- Data belum tervalidasi tidak masuk actual.
+- Import history dapat ditelusuri.
+- Commit dan rollback mengikuti aturan konsistensi data.
+
+---
+
+# BAGIAN V — COMMITMENT MANAGEMENT
+
+## 12. IMPLEMENTASI COMMITMENTS
+
+Route: /commitments
+
+Implementasikan:
+
+- Commitment creation.
+- Purchase order reference.
+- Contract reference.
+- Vendor/reference.
+- Expected amount.
+- Remaining amount.
+- Start date.
+- Expiry date.
+- Cost center.
+- Project.
+- Budget mapping.
+- Commitment status.
+- Partial realization.
+- Cancellation.
+- Expiration.
+- Reconciliation.
+
+Pastikan commitment tidak dihitung sebagai actual sebelum realisasi terjadi.
+
+Sediakan perhitungan:
+
+Remaining Commitment = Original Commitment - Realized Amount - Cancelled Amount.
+
+Available Budget harus konsisten dengan budget policy.
+
+Acceptance criteria:
+
+- Commitment dapat dibuat dan dipantau.
+- Partial realization bekerja.
+- Commitment cancellation tercatat.
+- Tidak ada double counting.
+- Commitment terhubung dengan budget dan actual secara benar.
+
+---
+
+# BAGIAN VI — AUDIT DAN SETTINGS
+
+## 13. IMPLEMENTASI AUDIT
+
+Route: /audit
+
+Implementasikan:
+
+- Audit log listing.
+- Actor.
+- Action.
+- Resource.
+- Company.
+- Timestamp.
+- Change summary.
+- Correlation ID.
+- Source IP jika kebijakan mengizinkan.
+- Export audit history sesuai izin.
+
+Audit log harus:
+
+- Append-only sesuai desain.
+- Tidak dapat diedit oleh pengguna biasa.
+- Tidak menyimpan credential.
+- Menyamarkan sensitive data.
+- Mendukung filter berdasarkan company, actor, action, resource, dan waktu.
+- Tidak membocorkan informasi tenant lain.
+
+## 14. IMPLEMENTASI SETTINGS
+
+Route: /settings
+
+Implementasikan:
+
+- Company profile.
+- Locale.
+- Default language.
+- Currency settings.
+- Fiscal year.
+- Financial policies.
+- Approval policy.
+- Notification preferences.
+- User preferences.
+- Security settings.
+- Integration settings.
+- Data import settings.
+
+Bedakan company settings dengan platform settings.
+
+Setiap perubahan konfigurasi kritis harus memiliki audit log.
+
+---
+
+# BAGIAN VII — FINANCIAL FORMULA RUNTIME
+
+## 15. IMPLEMENTASI QUICK RATIO
+
+Formula:
+
+Quick Ratio = (Cash + Cash Equivalents + Marketable Securities + Net Receivables) / Current Liabilities.
+
+Jangan otomatis memasukkan inventory sebagai quick asset.
+
+Pastikan:
+- Input mapping jelas.
+- Null ditangani.
+- Denominator nol ditangani.
+- Period comparison tersedia.
+- Formula dapat dikonfigurasi jika kebijakan perusahaan berbeda.
+
+Test cases:
+- Normal case.
+- Zero current liabilities.
+- Negative values.
+- Missing receivables.
+- Missing cash.
+- Multiple currencies.
+
+## 16. IMPLEMENTASI BREAK-EVEN POINT
+
+Formula dasar:
+
+Break-even Units = Fixed Costs / (Selling Price per Unit - Variable Cost per Unit).
+
+Break-even Revenue:
+
+Break-even Revenue = Fixed Costs / Contribution Margin Ratio.
+
+Pastikan:
+- Selling price harus lebih besar dari variable cost per unit untuk formula unit standar.
+- Jika contribution margin nol atau negatif, tampilkan kondisi tidak valid/tidak tercapai.
+- Fixed cost dan variable cost memiliki klasifikasi jelas.
+- Multi-product break-even menggunakan weighted average contribution margin atau metode konfigurasi yang sesuai.
+- Hasil tidak disajikan sebagai angka pasti jika asumsi dasarnya tidak terpenuhi.
+
+## 17. IMPLEMENTASI ROI
+
+Formula dasar:
+
+ROI = (Net Benefit / Investment Cost) × 100%.
+
+Net Benefit = Total Financial Benefit - Investment Cost.
+
+Dokumentasikan definisi ROI yang digunakan.
+
+Bedakan:
+- Simple ROI.
+- Annualized ROI.
+- Project ROI.
+- Operational ROI.
+
+Pastikan periode perhitungan dan definisi benefit konsisten.
+
+Jangan mencampur ROI dengan IRR atau NPV.
+
+## 18. FORMULA ENGINE REQUIREMENTS
+
+Seluruh formula harus:
+
+- Berada di satu domain/service yang konsisten.
+- Menggunakan decimal-safe calculation.
+- Memiliki input validation.
+- Memiliki unit dan currency metadata.
+- Memiliki period context.
+- Memiliki formula version.
+- Dapat diuji secara terpisah.
+- Digunakan konsisten oleh dashboard, report, dan export.
+
+Buat unit test dan regression test untuk setiap formula.
+
+---
+
+# BAGIAN VIII — MULTI-COMPANY CONSOLIDATION
+
+## 19. IMPLEMENTASI CONSOLIDATED REPORTING
+
+Bangun mekanisme konsolidasi antarperusahaan.
+
+Jangan sekadar menjumlahkan laporan seluruh company.
+
+Implementasikan:
+
+- Consolidation group.
+- Member companies.
+- Reporting period.
+- Reporting currency.
+- Currency translation policy.
+- Intercompany identification.
+- Elimination entries.
+- Consolidation adjustment.
+- Consolidated P&L.
+- Consolidated cash flow jika sumber datanya tersedia.
+- Consolidation audit trail.
+
+### 19.1 Intercompany elimination
+
+Sistem harus dapat mengidentifikasi transaksi intercompany berdasarkan:
+
+- Counterparty company.
+- Intercompany account.
+- Reference transaction.
+- Transaction category.
+- Period.
+- Currency.
+
+Buat proses:
+
+IDENTIFY → MATCH → REVIEW → ELIMINATE → RECONCILE → PUBLISH.
+
+Jangan menghapus transaksi sumber.
+
+Elimination harus menjadi adjustment layer yang dapat ditelusuri dan dibalik sesuai otorisasi.
+
+### 19.2 Currency translation
+
+Pisahkan:
+- Transaction currency.
+- Functional/base currency.
+- Group reporting currency.
+
+Tentukan policy kurs untuk:
+- Income statement.
+- Balance sheet.
+- Cash flow.
+- Historical investment.
+- Intercompany balances.
+
+Jangan mengasumsikan satu kurs berlaku untuk semua jenis akun.
+
+### 19.3 Konsolidasi dan eliminasi
+
+Pastikan:
+
+1. Source company transaction tidak dimodifikasi.
+2. Elimination entry dapat ditelusuri.
+3. Elimination memiliki approval.
+4. Duplicate elimination dicegah.
+5. Periode konsolidasi konsisten.
+6. Hasil sebelum dan sesudah eliminasi dapat dibandingkan.
+7. Reversal memiliki jejak audit.
+8. Hasil konsolidasi dapat direkonsiliasi.
+
+Jika belum ada kebijakan akuntansi grup, tandai asumsi dan minta keputusan pemilik produk.
+
+---
+
+# BAGIAN IX — PDF DAN EXCEL EXPORT
+
+## 20. IMPLEMENTASI PDF EXPORT
+
+Buat export PDF untuk:
+
+- Management P&L.
+- Budget report.
+- Actual report.
+- Variance analysis.
+- Forecast report.
+- Cash flow.
+- Industry KPI.
+- Consolidated report.
+- Audit report sesuai permission.
+
+PDF harus memiliki:
+
+- Company identity.
+- Report title.
+- Period.
+- Currency.
+- Filter information.
+- Generated timestamp.
+- Page number.
+- Summary.
+- Table.
+- Total.
+- Notes.
+- Data source context jika diperlukan.
+
+Pastikan:
+- Layout profesional.
+- Multi-page table.
+- Repeated table header.
+- Currency formatting.
+- Negative number formatting.
+- Permission check.
+- Data filtering.
+- File generation tidak memblokir request terlalu lama.
+
+## 21. IMPLEMENTASI XLSX EXPORT
+
+Gunakan format .xlsx.
+
+Dukung:
+
+- Multiple worksheets.
+- Formatted headers.
+- Number formats.
+- Currency formats.
+- Date formats.
+- Formula cells jika memang diperlukan.
+- Frozen header.
+- Auto filter.
+- Column width.
+- Summary sheet.
+- Metadata sheet.
+- Export timestamp.
+
+Pastikan hasil export konsisten dengan data dan formula aplikasi.
+
+Jangan membocorkan data perusahaan lain melalui export.
+
+## 22. EXPORT SECURITY
+
+- Validasi company membership.
+- Validasi role.
+- Validasi filter.
+- Validasi resource ownership.
+- Jangan mengirim service role key ke client.
+- Jangan membuat file publik secara default.
+- Gunakan signed URL dengan masa berlaku jika menggunakan object storage.
+- Hapus file sementara sesuai retention policy.
+- Catat aktivitas export.
+
+Buat test untuk memastikan file hanya berisi data yang diotorisasi.
+
+---
+
+# BAGIAN X — DATABASE DAN LIVE SUPABASE VERIFICATION
+
+## 23. MIGRATION EXECUTION
+
+Migration yang wajib diperiksa:
+
+supabase/migrations/0001..0016.sql
+
+Jangan mengasumsikan semua migration pasti aman dijalankan.
+
+Sebelum eksekusi:
+
+1. Periksa urutan migration.
+2. Periksa dependency.
+3. Periksa idempotency.
+4. Periksa destructive statements.
+5. Periksa schema drift.
+6. Backup target jika database sudah berisi data.
+7. Jalankan terlebih dahulu pada staging.
+
+Gunakan script yang sudah tersedia jika sesuai:
+
+scripts/ops/db-migrate.sh.
+
+Jangan membuat jalur migration kedua yang tidak sinkron dengan sistem existing.
+
+## 24. RLS VERIFICATION
+
+Jalankan:
+
+supabase/tests/0001_database_and_rls_tests.sql.
+
+Gunakan scripts/ops/db-verify-rls.sh jika sesuai.
+
+Test minimal:
+
+- Company A tidak dapat membaca Company B.
+- Company A tidak dapat menulis Company B.
+- Company A tidak dapat mengubah Company B.
+- User non-member ditolak.
+- Role terbatas tidak dapat melakukan aksi admin.
+- Nested relation tidak membocorkan tenant.
+- RPC tidak melewati authorization.
+- Service-role access hanya berada pada server terpercaya.
+
+Jalankan test dengan beberapa identitas user dan company.
+
+Hasil wajib:
+- Test name.
+- Expected.
+- Actual.
+- PASS/FAIL.
+- Execution timestamp.
+- Environment.
+- Evidence.
+
+Jangan menjalankan test destructive di production.
+
+## 25. STAGING DAN PRODUCTION SEPARATION
+
+Gunakan environment terpisah.
+
+Staging:
+- Database terpisah.
+- Auth configuration terpisah.
+- Secret terpisah.
+- Test data.
+- Migration verification.
+
+Production:
+- Secret manager.
+- Restricted access.
+- Backup policy.
+- Monitoring.
+- WAF.
+- Controlled migration.
+
+Jangan pernah menggunakan staging secret di production atau sebaliknya.
+
+---
+
+# BAGIAN XI — RATE LIMITING DAN METRICS
+
+## 26. DISTRIBUTED RATE LIMITER
+
+Risiko saat ini: rate limiter in-memory per instance.
+
+Rancang dan implementasikan distributed rate limiting yang sesuai dengan deployment architecture.
+
+Pertimbangkan:
+- Redis-compatible store atau managed rate-limit provider.
+- Shared state antarinstance.
+- Atomic increment.
+- TTL.
+- Per-user limit.
+- Per-IP limit.
+- Per-route limit.
+- Authentication-sensitive limit.
+- Burst policy.
+- Fail-open/fail-closed behavior sesuai risiko endpoint.
+
+Endpoint kritis seperti login, import, export, dan AI request harus memiliki kebijakan tersendiri.
+
+Jangan mengklaim rate limiting terdistribusi jika state masih lokal per container.
+
+## 27. METRICS DAN MONITORING
+
+Pindahkan metrics yang memerlukan agregasi lintas instance ke monitoring backend yang sesuai.
+
+Pastikan:
+- Metrics endpoint dilindungi bearer token.
+- Secret tidak muncul di logs.
+- Financial data tidak masuk metric labels.
+- Tidak ada high-cardinality labels yang tidak terkendali.
+- Alerting memiliki threshold dan owner.
+- Health check membedakan liveness dan readiness.
+
+Monitoring minimal:
+- Application error rate.
+- API latency.
+- Database connection health.
+- Background job failures.
+- Import failures.
+- Export failures.
+- Authentication failures.
+- Rate-limit activity.
+- RLS/security anomalies.
+
+---
+
+# BAGIAN XII — PLAYWRIGHT E2E DAN K6 LOAD TEST
+
+## 28. PLAYWRIGHT END-TO-END
+
+Bangun E2E test untuk skenario:
+
+1. Login.
+2. Create company.
+3. Switch company.
+4. Create organization structure.
+5. Create financial master data.
+6. Create budget.
+7. Submit budget.
+8. Review and approve budget.
+9. Publish budget.
+10. Import actual CSV.
+11. Import actual XLSX.
+12. Validate duplicate import.
+13. Create commitment.
+14. Monitor budget consumption.
+15. Run forecast.
+16. Calculate financial KPIs.
+17. Generate PDF.
+18. Generate XLSX.
+19. Run consolidated report.
+20. Verify audit log.
+21. Verify tenant isolation.
+
+Jalankan di staging.
+
+Simpan:
+- Test report.
+- Screenshots.
+- Trace.
+- Browser logs.
+- Failed test evidence.
+
+Jangan mengandalkan screenshot saja sebagai bukti keberhasilan.
+
+## 29. K6 LOAD TEST
+
+Buat test plan untuk:
+
+- Login.
+- Dashboard.
+- Budget listing.
+- Actual listing.
+- Financial aggregation.
+- Forecast.
+- Export request.
+- Import validation.
+
+Tentukan:
+- Virtual users.
+- Ramp-up.
+- Duration.
+- Threshold.
+- Error rate.
+- p95 latency.
+- p99 latency.
+- Database resource usage.
+
+Target angka harus ditetapkan berdasarkan perkiraan penggunaan dan kapasitas infrastruktur.
+
+Jangan mengarang hasil load test.
+
+Jalankan hanya pada staging atau environment yang disetujui.
+
+---
+
+# BAGIAN XIII — BACKUP DAN RESTORE DRILL
+
+## 30. DATABASE RECOVERY
+
+Verifikasi backup dan point-in-time recovery sesuai layanan dan konfigurasi Supabase yang digunakan.
+
+Jalankan:
+
+scripts/ops/db-restore-drill.sh.
+
+Sebelum drill:
+- Tentukan target database.
+- Gunakan environment recovery terisolasi.
+- Pastikan tidak mengubah production secara tidak sengaja.
+- Siapkan sample data untuk validasi.
+- Tentukan RTO dan RPO yang disetujui.
+
+Catat:
+
+- Backup timestamp.
+- Restore start.
+- Restore finish.
+- Total recovery duration.
+- Data integrity result.
+- Missing records.
+- RTO measured.
+- RPO measured.
+- Recovery evidence.
+
+Jangan mengklaim PITR berhasil hanya karena backup tersedia.
+
+Restore harus benar-benar dilakukan dan diverifikasi.
+
+---
+
+# BAGIAN XIV — GEMINI API DAN AI INTELLIGENCE
+
+## 31. LIVE GEMINI API VERIFICATION
+
+Lakukan live integration test hanya dengan secret dari server environment yang sah.
+
+Pastikan:
+- GEMINI_API_KEY hanya berada di server.
+- Request divalidasi.
+- Output AI tidak langsung dianggap fakta.
+- AI error tidak merusak financial transaction.
+- Timeout dan retry dikontrol.
+- Rate limit tersedia.
+- Sensitive financial data diminimalkan.
+- AI recommendation memiliki sumber dan konteks.
+- Hasil AI memiliki timestamp dan confidence metadata.
+
+Jangan mengirim credential ke log atau response.
+
+Jika production secret belum tersedia, gunakan status NOT RUN.
+
+Jangan membuat dummy success sebagai pengganti live verification.
+
+---
+
+# BAGIAN XV — SECRET MANAGER DAN CLOUDFLARE WAF
+
+## 32. PRODUCTION SECURITY CONFIGURATION
+
+Pastikan:
+
+- REQUIRE_SUPABASE_READY=true.
+- SESSION_SECRET menggunakan nilai eksplisit yang kuat dan unik.
+- SUPABASE_SERVICE_ROLE_KEY hanya berada di server.
+- GEMINI_API_KEY hanya berada di server.
+- METRICS_BEARER_TOKEN hanya berada di server.
+- Tidak ada secret dalam repository.
+- Tidak ada secret dalam client bundle.
+- Secret manager digunakan pada production.
+- Secret rotation terdokumentasi.
+
+Aktifkan Cloudflare WAF atau proteksi setara sesuai arsitektur deployment.
+
+Atur:
+- WAF rules.
+- Bot protection sesuai kebutuhan.
+- Rate limiting.
+- DDoS protection.
+- TLS.
+- Security headers.
+- Origin protection.
+
+Jangan mengubah DNS atau production routing tanpa persetujuan pemilik sistem.
+
+---
+
+# BAGIAN XVI — AUDIT REGRESSION
+
+## 33. PERTAHANKAN BASELINE 36 TESTS
+
+Jalankan kembali seluruh 36 test awal.
+
+Tambahkan test baru untuk semua fitur yang dikerjakan.
+
+Target:
+- Seluruh baseline test tetap lulus.
+- Seluruh test baru lulus.
+- Tidak ada test yang dinonaktifkan untuk menyembunyikan kegagalan.
+- TypeScript check lulus.
+- Build lulus.
+- Dependency audit lulus sesuai kebijakan.
+- Shell scripts valid.
+- Health/readiness check sesuai environment.
+
+Laporkan jumlah test awal dan jumlah test tambahan secara terpisah.
+
+---
+
+# BAGIAN XVII — IMPLEMENTATION MANAGEMENT
+
+## 34. URUTAN PENGERJAAN WAJIB
+
+Kerjakan dengan urutan:
+
+### Phase A — Discovery and baseline
+- Repository audit.
+- Baseline tests.
+- Existing module mapping.
+- Database migration review.
+- Risk validation.
+
+### Phase B — Critical business modules
+- Companies.
+- Organization.
+- Financial master.
+- Budget lifecycle.
+- Actuals.
+- Commitments.
+- Audit.
+- Settings.
+
+### Phase C — Financial computation
+- Quick Ratio.
+- Break-Even Point.
+- ROI.
+- Consolidation elimination.
+
+### Phase D — Import/export
+- CSV import.
+- XLSX import.
+- PDF export.
+- XLSX export.
+
+### Phase E — Live database verification
+- Staging provisioning.
+- Migration.
+- Seed.
+- RLS verification.
+- Tenant isolation.
+
+### Phase F — Reliability and security
+- Distributed rate limiter.
+- Metrics.
+- WAF.
+- Secret manager.
+- Monitoring.
+
+### Phase G — Operational validation
+- Playwright.
+- k6.
+- Gemini live test.
+- Backup/restore drill.
+
+### Phase H — Final audit
+- Regression.
+- Financial audit.
+- Security audit.
+- Production readiness assessment.
+
+Jangan menyatakan satu fase selesai jika acceptance criteria belum terpenuhi.
+
+---
+
+# BAGIAN XVIII — DELIVERABLES
+
+## 35. DOKUMEN DAN ARTEFAK WAJIB
+
+Hasil pengerjaan harus mencakup:
+
+1. Updated implementation.
+2. Module completion report.
+3. Financial formula documentation.
+4. Budget lifecycle specification.
+5. SoD matrix.
+6. Import parser specification.
+7. Import error mapping.
+8. Export documentation.
+9. Consolidation policy.
+10. Consolidation test results.
+11. Updated database migrations jika diperlukan.
+12. Updated RLS tests.
+13. Playwright E2E suite.
+14. k6 load test scripts.
+15. Backup/restore evidence.
+16. Distributed rate-limit documentation.
+17. Monitoring configuration.
+18. Production security checklist.
+19. Regression report.
+20. Remediation completion matrix.
+21. Updated risk register.
+22. Updated operational runbook.
+
+Semua artefak harus berada di repository pada lokasi yang konsisten.
+
+---
+
+# BAGIAN XIX — ACCEPTANCE CRITERIA DAN GO-LIVE GATE
+
+## 36. P0 ACCEPTANCE
+
+P0 dianggap selesai jika:
+
+- Tidak ada ModuleGatePage pada route operasional inti yang disyaratkan.
+- Company management berfungsi.
+- Organization management berfungsi.
+- Financial master data berfungsi.
+- Budget lifecycle berfungsi.
+- Segregation of duties berjalan.
+- Actual import berfungsi.
+- Commitments berfungsi.
+- Audit dan settings berfungsi.
+- Quick Ratio berfungsi.
+- Break-Even Point berfungsi.
+- ROI berfungsi.
+- Consolidation elimination dapat diuji.
+- Live migration staging berhasil.
+- RLS verification lulus 100% untuk seluruh test yang ditetapkan.
+- Tenant isolation dibuktikan.
+
+## 37. P1 ACCEPTANCE
+
+P1 dianggap selesai jika:
+
+- Playwright E2E lulus untuk seluruh critical journey.
+- k6 load test memenuhi target yang disetujui.
+- Backup/restore drill berhasil.
+- RTO dan RPO terukur.
+- Monitoring eksternal aktif.
+- Secret manager aktif.
+- WAF aktif.
+- Tidak ada critical/high security issue yang belum ditangani.
+
+## 38. P2 ACCEPTANCE
+
+P2 dianggap selesai jika:
+
+- PDF export tersedia.
+- XLSX export tersedia.
+- Distributed rate limiter berjalan.
+- Metrics lintas instance dapat dikumpulkan.
+- Export dan import memiliki security test.
+- Dokumentasi operasional diperbarui.
+
+Fitur P2 tetap harus diselesaikan sebelum go-live apabila masuk ke scope wajib produk yang telah disetujui.
+
+## 39. FINAL STATUS
+
+Gunakan status:
+
+- NOT READY FOR PRODUCTION.
+- READY FOR STAGING.
+- READY FOR PRODUCTION WITH CONDITIONS.
+- READY FOR PRODUCTION.
+
+Jangan menyamakan READY FOR STAGING dengan READY FOR PRODUCTION.
+
+Production approval hanya dapat diberikan setelah:
+
+1. Critical risk ditutup.
+2. RLS live verification lulus.
+3. Modul operasional P0 berfungsi.
+4. Financial formula teruji.
+5. E2E kritis lulus.
+6. Restore drill berhasil.
+7. Monitoring dan secret management aktif.
+8. Tidak ada blocker keamanan kritis.
+9. Owner menyetujui go-live.
+
+---
+
+# BAGIAN XX — FORMAT LAPORAN AKHIR
+
+Susun laporan dengan format:
+
+1. Executive Summary.
+2. Initial Baseline.
+3. Repository Discovery.
+4. Completed Modules.
+5. Incomplete Modules.
+6. Financial Formula Results.
+7. Budget Lifecycle and SoD Results.
+8. Import/Export Results.
+9. Consolidation Results.
+10. Database Migration Results.
+11. RLS and Tenant Isolation Results.
+12. Security Results.
+13. Playwright Results.
+14. k6 Results.
+15. Gemini Integration Results.
+16. Backup/Restore Results.
+17. Monitoring and WAF Results.
+18. Regression Test Results.
+19. Remaining Risks.
+20. Evidence Register.
+21. Production Readiness Scorecard.
+22. Final Go-Live Recommendation.
+
+Untuk setiap hasil tuliskan:
+- Status.
+- Evidence.
+- Environment.
+- Timestamp.
+- Test command atau prosedur.
+- Result.
+- Gap.
+- Remediation.
+
+---
+
+# BAGIAN XXI — INSTRUKSI EKSEKUSI AKHIR
+
+Mulai dengan melakukan repository discovery dan baseline verification.
+
+Setelah itu, kerjakan seluruh remediation secara bertahap.
+
+Jangan hanya menghasilkan rencana atau contoh kode. Implementasikan perubahan nyata pada repository yang tersedia jika akses dan izin tersedia.
+
+Jika memerlukan akses eksternal, database, cloud account, secret, atau persetujuan pemilik, hentikan hanya pekerjaan yang membutuhkan akses tersebut. Lanjutkan pekerjaan lokal yang aman dan tidak bergantung pada akses itu.
+
+Jangan pernah:
+- Mengarang hasil test.
+- Mengarang bukti live database.
+- Mengklaim deployment berhasil tanpa verifikasi.
+- Membocorkan secret.
+- Mengubah production tanpa approval.
+- Menghapus baseline tests.
+- Menonaktifkan RLS.
+- Menyembunyikan blocker.
+- Menganggap seluruh test lulus hanya karena build sukses.
+
+Pada akhir setiap fase, berikan laporan singkat dan evidence.
+
+Setelah seluruh pekerjaan selesai, lakukan final regression dan production readiness audit.
+
+**TARGET AKHIR: FINOVA harus menjadi aplikasi enterprise financial management yang benar-benar berfungsi, aman untuk multi-company, akurat secara finansial, dapat diuji, dan siap dioperasikan berdasarkan bukti nyata.**
+
+Jika ada blocker yang belum terselesaikan, pertahankan status NOT READY FOR PRODUCTION dan berikan remediation plan yang spesifik.
