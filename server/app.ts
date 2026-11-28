@@ -22,6 +22,8 @@ import {analyticsService} from './analytics-service.ts';
 import {authStore} from './auth-store.ts';
 import {getServerEnv} from './env.ts';
 import {logStructuredEvent, opsMetrics} from './observability.ts';
+import {createOperationsRouter} from './operations-routes.ts';
+import {rateLimiter} from './rate-limiter.ts';
 
 export const SESSION_COOKIE_NAME = 'finova_session';
 export const COMPANY_COOKIE_NAME = 'finova_company_id';
@@ -109,6 +111,7 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+  app.use('/api/ops/actuals/import/stage', express.json({limit: '8mb'}));
   app.use(express.json({limit: '1mb'}));
   app.use(cookieParser());
 
@@ -202,42 +205,37 @@ export function createApp() {
     }
   });
 
-  // In-memory sliding-window rate limiter for auth endpoints (anti brute-force)
-  const authAttempts = new Map<string, number[]>();
-  const enforceAuthRateLimit = (req: Request, keySuffix: string, maxRequests = 12, windowMs = 60_000) => {
+  // Distributed-ready rate limiter (Redis REST when configured, in-memory fallback otherwise)
+  const enforceAuthRateLimit = async (
+    req: Request,
+    keySuffix: string,
+    maxRequests = 12,
+    windowMs = 60_000,
+    failClosed = true,
+  ) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown';
-    const bucketKey = `${ip}:${keySuffix}`;
-    const now = Date.now();
-    if (authAttempts.size > 1000) {
-      for (const [key, timestamps] of authAttempts.entries()) {
-        if (timestamps.every((ts) => now - ts >= windowMs)) {
-          authAttempts.delete(key);
-        }
-      }
-    }
-    const recent = (authAttempts.get(bucketKey) || []).filter((ts) => now - ts < windowMs);
-    if (recent.length >= maxRequests) {
-      throw new AppError(
-        'RATE_LIMITED',
-        'Terlalu banyak percobaan autentikasi. Silakan tunggu sebentar sebelum mencoba lagi.',
-        429,
-      );
-    }
-    recent.push(now);
-    authAttempts.set(bucketKey, recent);
+    await rateLimiter.checkOrThrow(`${ip}:${keySuffix}`, {
+      routeKey: 'auth',
+      maxRequests,
+      windowMs,
+      failClosed,
+    });
   };
 
   app.get('/api/health', (_req: Request, res: Response) => {
     const env = getServerEnv();
     const metrics = opsMetrics.getSnapshot();
+    const rlHealth = rateLimiter.getHealthState();
     res.json({
       ok: true,
       data: {
         status: 'UP',
         service: 'finova-platform',
         version: env.serviceVersion,
-        phase: '11-ops',
+        phase: '15-verified',
         auth_mode: env.hasSupabaseConfig ? 'supabase' : 'sandbox',
+        rate_limit_backend: rlHealth.backend,
+        rate_limit_config_state: rlHealth.config_state,
         uptime_seconds: metrics.uptime_seconds,
         timestamp: new Date().toISOString(),
       },
@@ -256,10 +254,14 @@ export function createApp() {
 
   app.get('/api/health/ready', (_req: Request, res: Response) => {
     const env = getServerEnv();
+    const rlHealth = rateLimiter.getHealthState();
     const checks = {
       supabase_configured: env.hasSupabaseConfig,
       session_secret_explicit: env.hasExplicitSessionSecret,
       gemini_configured: env.geminiConfigured,
+      distributed_rate_limit_configured: env.hasDistributedRateLimit,
+      rate_limit_config_state: rlHealth.config_state,
+      rate_limit_fallback_active: rlHealth.fallback_active,
     };
 
     if (env.requireSupabaseReady && !env.hasSupabaseConfig) {
@@ -272,6 +274,7 @@ export function createApp() {
         data: {
           status: 'NOT_READY',
           mode: 'sandbox',
+          rate_limit_backend: rlHealth.backend,
           checks,
         },
       });
@@ -283,6 +286,7 @@ export function createApp() {
       data: {
         status: 'READY',
         mode: env.hasSupabaseConfig ? 'supabase' : 'sandbox',
+        rate_limit_backend: rlHealth.backend,
         checks,
         timestamp: new Date().toISOString(),
       },
@@ -315,6 +319,7 @@ export function createApp() {
         data: {
           ...opsMetrics.getSnapshot(),
           auth_mode: env.hasSupabaseConfig ? 'supabase' : 'sandbox',
+          rate_limit_backend: rateLimiter.getBackendMode(),
           gemini_configured: env.geminiConfigured,
         },
         meta: {request_id: ctx.requestId},
@@ -390,7 +395,7 @@ export function createApp() {
         );
       }
 
-      enforceAuthRateLimit(req, `login:${parsed.data.email.trim().toLowerCase()}`);
+      await enforceAuthRateLimit(req, `login:${parsed.data.email.trim().toLowerCase()}`);
 
       const result = await authStore.login(parsed.data.email, parsed.data.password);
       appendSignedCookie(res, SESSION_COOKIE_NAME, result.sessionToken, ctx.isHttps);
@@ -450,7 +455,7 @@ export function createApp() {
         );
       }
 
-      enforceAuthRateLimit(req, 'register', 10, 60_000);
+      await enforceAuthRateLimit(req, 'register', 10, 60_000);
 
       const result = await authStore.registerWithCompany(parsed.data);
       appendSignedCookie(res, SESSION_COOKIE_NAME, result.sessionToken, ctx.isHttps);
@@ -483,10 +488,10 @@ export function createApp() {
     }
   });
 
-  app.post('/api/auth/dev-sample', (req: Request, res: Response, next: NextFunction) => {
+  app.post('/api/auth/dev-sample', async (req: Request, res: Response, next: NextFunction) => {
     const ctx = req.finovaCtx!;
     try {
-      enforceAuthRateLimit(req, 'dev-sample', 20, 60_000);
+      await enforceAuthRateLimit(req, 'dev-sample', 20, 60_000, false);
       const requestedCompanyId =
         typeof req.body?.company_id === 'string' && req.body.company_id.trim()
           ? req.body.company_id.trim()
@@ -889,6 +894,12 @@ export function createApp() {
       const activeCompany = resolved.activeCompany!;
       assertPermission(activeCompany.permissions, 'intelligence.read');
 
+      await rateLimiter.checkOrThrow(`${resolved.user.id}:${activeCompany.company_id}`, {
+        routeKey: 'ai_assistant',
+        maxRequests: 20,
+        windowMs: 60_000,
+      });
+
       const parsed = aiAssistantQuerySchema.safeParse(req.body);
       if (!parsed.success) {
         throw new AppError(
@@ -946,6 +957,9 @@ export function createApp() {
       next(err);
     }
   });
+
+  // Operational modules, consolidation, formula evaluation, and XLSX/PDF export router
+  app.use('/api', createOperationsRouter(resolveTenantContext));
 
   // Unknown API route fallback
   app.use('/api', (req: Request, res: Response) => {

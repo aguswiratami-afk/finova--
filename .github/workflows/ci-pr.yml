@@ -79,7 +79,7 @@ jobs:
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
-      - name: Execute ordered schema migrations (0001..0016)
+      - name: Execute ordered schema migrations (0001..0017)
         env:
           DATABASE_URL: postgresql://postgres:postgres_ci_only_password@127.0.0.1:5432/finova_ci
         run: bash scripts/ops/db-migrate.sh

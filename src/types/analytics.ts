@@ -1,6 +1,10 @@
 import type {LocaleCode, RoundingMethod} from '@/src/types/domain';
 
-export type AnalyticsDataOrigin = 'SUPABASE_LIVE' | 'SANDBOX_SAMPLE' | 'COMPANY_LEDGER_EMPTY';
+export type AnalyticsDataOrigin =
+  | 'SUPABASE_LIVE'
+  | 'SANDBOX_OPERATIONAL'
+  | 'SANDBOX_SAMPLE'
+  | 'COMPANY_LEDGER_EMPTY';
 export type DashboardPersona = 'EXECUTIVE' | 'CFO' | 'DEPARTMENT_HEAD';
 export type SeverityLevel = 'INFORMATIONAL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type DataCompleteness = 'COMPLETE' | 'PARTIAL' | 'MISSING';
@@ -328,6 +332,14 @@ export interface AnalyticsOverviewPayload {
     total_available_budget: string;
     reconciled_fact_count: number;
     unreconciled_fact_count: number;
+    reconciled?: boolean;
+    reconciliation_difference?: string;
+  };
+  freshness?: {
+    source_updated_at: string;
+    analytics_calculated_at: string;
+    data_version: number;
+    freshness_policy: 'REALTIME_DIRECT';
   };
   kpis: ComputedKpiValue[];
   pnl_rows: ManagementPnlRow[];

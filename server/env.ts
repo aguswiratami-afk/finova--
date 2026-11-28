@@ -42,6 +42,16 @@ export function getServerEnv() {
       ? rawLogLevel
       : 'info';
   const metricsBearerToken = process.env.METRICS_BEARER_TOKEN?.trim() || null;
+  const rawRateLimitRedisUrl = process.env.RATE_LIMIT_REDIS_URL?.trim() || '';
+  const rateLimitRedisUrl = parseValidHttpOrigin(rawRateLimitRedisUrl);
+  const rateLimitRedisToken = process.env.RATE_LIMIT_REDIS_TOKEN?.trim() || null;
+  const rateLimitRedisUrlInvalid = Boolean(rawRateLimitRedisUrl) && !rateLimitRedisUrl;
+  const rateLimitConfigState: 'configured' | 'invalid_url' | 'unconfigured' =
+    rateLimitRedisUrl && rateLimitRedisToken
+      ? 'configured'
+      : rateLimitRedisUrlInvalid
+        ? 'invalid_url'
+        : 'unconfigured';
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
   const serviceVersion = process.env.npm_package_version || '0.1.0';
   const rawFrameAncestors = process.env.CSP_FRAME_ANCESTORS?.trim();
@@ -66,6 +76,11 @@ export function getServerEnv() {
     requireSupabaseReady,
     logLevel,
     metricsBearerToken,
+    rateLimitRedisUrl,
+    rateLimitRedisToken,
+    rateLimitRedisUrlInvalid,
+    rateLimitConfigState,
+    hasDistributedRateLimit: Boolean(rateLimitRedisUrl && rateLimitRedisToken),
     geminiConfigured,
     serviceVersion,
     cspFrameAncestors,

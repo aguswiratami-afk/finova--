@@ -77,6 +77,10 @@ class OperationalMetricsRegistry {
   private status5xx = 0;
   private authFailures = 0;
   private rateLimitHits = 0;
+  private importBatchesStaged = 0;
+  private importFailures = 0;
+  private exportSuccesses = 0;
+  private exportFailures = 0;
   private totalLatencyMs = 0;
 
   recordRequest(statusCode: number, durationMs: number): void {
@@ -95,17 +99,40 @@ class OperationalMetricsRegistry {
     }
   }
 
+  recordImportOutcome(success: boolean): void {
+    if (success) {
+      this.importBatchesStaged += 1;
+    } else {
+      this.importFailures += 1;
+    }
+  }
+
+  recordExportOutcome(success: boolean): void {
+    if (success) {
+      this.exportSuccesses += 1;
+    } else {
+      this.exportFailures += 1;
+    }
+  }
+
   getSnapshot() {
     const avgLatencyMs =
       this.totalRequests > 0 ? Number((this.totalLatencyMs / this.totalRequests).toFixed(2)) : 0;
+    const errorRatePct =
+      this.totalRequests > 0 ? Number(((this.status5xx / this.totalRequests) * 100).toFixed(2)) : 0;
     return {
       started_at: new Date(this.startedAtMs).toISOString(),
       uptime_seconds: Math.floor((Date.now() - this.startedAtMs) / 1000),
       total_requests: this.totalRequests,
       status_4xx_count: this.status4xx,
       status_5xx_count: this.status5xx,
+      error_rate_pct: errorRatePct,
       auth_failures_count: this.authFailures,
       rate_limit_hits_count: this.rateLimitHits,
+      import_batches_staged: this.importBatchesStaged,
+      import_failures_count: this.importFailures,
+      export_successes_count: this.exportSuccesses,
+      export_failures_count: this.exportFailures,
       avg_latency_ms: avgLatencyMs,
     };
   }

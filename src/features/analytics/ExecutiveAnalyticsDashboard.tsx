@@ -66,7 +66,7 @@ export function ExecutiveAnalyticsDashboard() {
     if (!overview) return [];
     if (persona === 'DEPARTMENT_HEAD') {
       return overview.kpis.filter((k) =>
-        ['KPI-REV-01', 'KPI-EXP-01', 'KPI-BDG-01', 'KPI-CAP-01'].includes(k.kpiId),
+        ['KPI-REV-01', 'KPI-CST-01', 'KPI-BDG-01', 'KPI-BDG-02'].includes(k.kpiId),
       );
     }
     if (persona === 'EXECUTIVE') {
@@ -185,6 +185,11 @@ export function ExecutiveAnalyticsDashboard() {
               {t.analytics.reconciliationTitle}
             </h2>
             <div className="font-mono text-xs text-slate-500 dark:text-slate-400">
+              {overview.freshness ? (
+                <span>
+                  v{overview.freshness.data_version} ·{' '}
+                </span>
+              ) : null}
               {t.analytics.reconciledFacts}:{' '}
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {overview.reconciliation_proof.reconciled_fact_count}

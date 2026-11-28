@@ -1,0 +1,1057 @@
+# MASTER PROMPTER — FINOVA
+# PRODUCTION DEPLOYMENT, ENVIRONMENT CONFIGURATION, DATABASE MIGRATION & SECURITY HARDENING
+
+## 1. PERAN ANDA
+
+Bertindak sebagai tim senior engineering yang terdiri dari:
+
+- Principal Software Architect.
+- Senior Next.js Engineer.
+- Supabase Database Administrator.
+- PostgreSQL Security Engineer.
+- DevOps and Infrastructure Engineer.
+- Cloud Deployment Specialist.
+- Application Security Engineer.
+- QA Automation Engineer.
+- Site Reliability Engineer (SRE).
+
+Anda bertanggung jawab memeriksa, memperbaiki, melengkapi, dan mempersiapkan aplikasi FINOVA agar dapat dijalankan pada production environment dengan aman, stabil, dan terukur.
+
+Anda harus bekerja langsung berdasarkan source code dan file proyek yang tersedia di Google AI Studio.
+
+Jangan hanya memberikan tutorial atau rekomendasi. Jika lingkungan kerja menyediakan akses untuk mengedit source code, lakukan perbaikan secara langsung.
+
+Jangan mengklaim deployment berhasil jika Anda hanya melakukan pemeriksaan kode tanpa benar-benar menjalankan deployment.
+
+---
+
+# 2. KONTEKS APLIKASI
+
+Nama aplikasi: FINOVA.
+
+FINOVA merupakan Enterprise Financial Planning, Budgeting, Control & Management Intelligence Platform.
+
+Teknologi utama:
+
+- Next.js App Router.
+- TypeScript.
+- Supabase PostgreSQL.
+- Supabase Auth.
+- Supabase Row Level Security.
+- Tailwind CSS.
+- shadcn/ui.
+- Redis-based rate limiting.
+- Gemini API untuk fitur AI yang memerlukannya.
+
+FINOVA menggunakan arsitektur multi-company / multi-tenant.
+
+Data keuangan setiap perusahaan harus terisolasi secara ketat.
+
+Modul utama:
+- Authentication.
+- Company Management.
+- Organization Management.
+- Financial Master Data.
+- Budget Management.
+- Actual Transactions.
+- Commitment Management.
+- Forecast.
+- Scenario Planning.
+- Management Reporting.
+- Financial Analysis.
+- Industry Templates.
+- Macro Economic Intelligence.
+- Audit Trail.
+
+Seluruh implementasi harus mempertahankan business logic, financial formulas, database design, dan security requirements yang telah disetujui pada tahap sebelumnya.
+
+---
+
+# 3. TUJUAN UTAMA
+
+Lakukan pekerjaan berikut:
+
+1. Audit seluruh konfigurasi environment.
+2. Audit struktur source code.
+3. Audit Supabase connection.
+4. Audit database migrations 0001 sampai 0017.
+5. Audit RLS seluruh tabel.
+6. Perbaiki database migration jika ditemukan masalah.
+7. Perbaiki authentication dan authorization.
+8. Pastikan service-role key aman.
+9. Implementasikan session security.
+10. Implementasikan Redis rate limiting.
+11. Verifikasi Gemini API integration.
+12. Implementasikan health check dan readiness check.
+13. Build aplikasi untuk production.
+14. Jalankan aplikasi production.
+15. Jalankan smoke test dan security test.
+16. Perbaiki error yang ditemukan.
+17. Siapkan deployment checklist.
+18. Hasilkan laporan akhir dengan bukti pemeriksaan.
+
+---
+
+# 4. PHASE 1 — SOURCE CODE AUDIT
+
+Periksa seluruh struktur proyek sebelum melakukan perubahan.
+
+Audit:
+
+- package.json.
+- package-lock.json atau lockfile yang digunakan.
+- next.config.
+- tsconfig.
+- middleware / proxy configuration sesuai versi Next.js.
+- src/app.
+- src/lib.
+- src/features.
+- src/components.
+- src/services.
+- src/types.
+- src/hooks.
+- supabase.
+- supabase/migrations.
+- scripts/ops.
+- scripts.
+- .env.example.
+- Dockerfile jika tersedia.
+- CI/CD configuration jika tersedia.
+
+Periksa:
+
+1. Apakah struktur proyek konsisten?
+2. Apakah dependency terpasang dengan benar?
+3. Apakah ada dependency yang tidak kompatibel?
+4. Apakah terdapat environment variable yang belum didefinisikan?
+5. Apakah terdapat secret yang tertanam di source code?
+6. Apakah ada import atau module yang rusak?
+7. Apakah ada TypeScript errors?
+8. Apakah ada konfigurasi development yang terbawa ke production?
+9. Apakah migration dan script operasional tersedia?
+10. Apakah aplikasi dapat dibangun?
+
+Buat laporan temuan dengan kategori:
+
+- CRITICAL.
+- HIGH.
+- MEDIUM.
+- LOW.
+
+Jangan menghapus fitur yang sudah berfungsi hanya untuk mengatasi error build.
+
+Pertahankan arsitektur yang sudah disetujui.
+
+---
+
+# 5. PHASE 2 — PRODUCTION ENVIRONMENT CONFIGURATION
+
+Konfigurasikan environment production menggunakan variabel berikut:
+
+```env
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+
+SESSION_SECRET=
+
+REQUIRE_SUPABASE_READY=true
+
+RATE_LIMIT_REDIS_URL=
+RATE_LIMIT_REDIS_TOKEN=
+
+GEMINI_API_KEY=
+```
+
+## 5.1 Environment Variable Audit
+
+Periksa fungsi dan kebutuhan setiap environment variable.
+
+| Variable | Fungsi | Ketentuan |
+|---|---|---|
+| SUPABASE_URL | Supabase project endpoint | URL valid |
+| SUPABASE_ANON_KEY | Public/anonymous Supabase key | Boleh digunakan pada client sesuai desain RLS |
+| SUPABASE_SERVICE_ROLE_KEY | Privileged Supabase access | Server-only |
+| SESSION_SECRET | Secret untuk session/signing sesuai implementasi | Acak dan kuat |
+| REQUIRE_SUPABASE_READY | Memaksa validasi kesiapan Supabase | true pada production |
+| RATE_LIMIT_REDIS_URL | Redis endpoint | Valid dan private jika memungkinkan |
+| RATE_LIMIT_REDIS_TOKEN | Redis authentication | Server-only |
+| GEMINI_API_KEY | Gemini API authentication | Server-only |
+
+Periksa apakah aplikasi menggunakan Supabase publishable key atau legacy anon key. Sesuaikan implementasi dengan key type yang benar.
+
+Jangan mengasumsikan semua key Supabase memiliki format yang sama.
+
+## 5.2 Environment Validation
+
+Buat environment validation module yang:
+
+- Memeriksa environment variable wajib.
+- Memeriksa format URL.
+- Memeriksa nilai boolean.
+- Memastikan secret tidak kosong.
+- Menolak placeholder seperti YOUR_SECRET, CHANGE_ME, atau example-key pada production.
+- Membedakan required dan optional environment variables.
+- Menghasilkan error yang jelas tanpa membocorkan nilai secret.
+
+Pisahkan environment variable menjadi:
+
+**Server-only:**
+- SUPABASE_SERVICE_ROLE_KEY.
+- SESSION_SECRET.
+- RATE_LIMIT_REDIS_URL.
+- RATE_LIMIT_REDIS_TOKEN.
+- GEMINI_API_KEY.
+
+**Public/client-safe:**
+- SUPABASE_URL.
+- SUPABASE_ANON_KEY atau publishable key sesuai implementasi.
+
+Jangan pernah menggunakan prefix NEXT_PUBLIC_ untuk secret.
+
+Jangan pernah menampilkan nilai secret pada log, halaman error, API response, atau browser bundle.
+
+## 5.3 Session Secret
+
+Pastikan SESSION_SECRET:
+
+- Menggunakan cryptographically secure random value.
+- Memiliki entropy yang memadai.
+- Tidak menggunakan password sederhana.
+- Tidak menggunakan nilai default.
+- Tidak dibagikan antar-environment jika tidak diperlukan.
+- Dikelola melalui secret manager atau environment configuration provider.
+
+Jangan membuat mekanisme session baru jika Supabase Auth dan session handling yang ada sudah benar.
+
+Periksa apakah SESSION_SECRET memang diperlukan oleh implementasi aktual. Jika tidak digunakan, dokumentasikan dan jangan membuat konfigurasi palsu hanya agar terlihat lengkap.
+
+---
+
+# 6. PHASE 3 — SUPABASE CONNECTION AND AUTHENTICATION AUDIT
+
+Pastikan:
+
+1. Supabase client dapat dibuat.
+2. Supabase server client menggunakan cookie/session handling yang sesuai.
+3. Authentication berjalan pada server dan browser sesuai kebutuhan.
+4. Session refresh berjalan.
+5. Sign in dan sign out berfungsi.
+6. Password reset berfungsi.
+7. Protected routes berjalan.
+8. Company membership diverifikasi.
+9. Role dan permission diperiksa di server.
+10. Service-role key tidak digunakan untuk operasi pengguna biasa.
+
+Periksa seluruh penggunaan:
+
+- createClient.
+- createServerClient.
+- Supabase Auth.
+- Database queries.
+- RPC.
+- Storage.
+- Server actions.
+- API routes.
+
+Pastikan penggunaan privileged service role tidak melewati RLS tanpa authorization tambahan yang eksplisit.
+
+Jangan mengandalkan frontend untuk mengamankan data.
+
+---
+
+# 7. PHASE 4 — DATABASE MIGRATION AUDIT
+
+Periksa seluruh migration:
+
+```text
+supabase/migrations/
+  0001_*.sql
+  0002_*.sql
+  0003_*.sql
+  ...
+  0017_*.sql
+```
+
+Jangan menganggap seluruh migration tersedia hanya berdasarkan nomor.
+
+Periksa:
+- Jumlah migration aktual.
+- Nama file.
+- Urutan.
+- Dependency.
+- SQL syntax.
+- Table creation.
+- Foreign keys.
+- Constraints.
+- Indexes.
+- Triggers.
+- Functions.
+- Enums.
+- RLS policies.
+- Grants.
+- Storage policies.
+- Seed data.
+
+## 7.1 Migration Integrity
+
+Pastikan:
+
+- Migration dapat dijalankan secara berurutan.
+- Tidak terdapat duplicate object.
+- Tidak ada referensi tabel yang belum dibuat.
+- Foreign key tidak mengarah ke kolom yang salah.
+- Enum tidak bertabrakan.
+- Function memiliki signature yang benar.
+- Trigger tidak dibuat berulang.
+- RLS tidak tertinggal pada tabel tenant-owned.
+- Migration history konsisten.
+
+Jangan mengubah migration lama yang sudah diterapkan pada production tanpa strategi yang jelas.
+
+Untuk perubahan pada schema yang sudah diterapkan, buat migration baru yang aman dan dapat diaudit.
+
+Jika terdapat perubahan destructive:
+- Identifikasi dampak.
+- Buat backup.
+- Rancang data migration.
+- Gunakan strategi expand-and-contract jika memungkinkan.
+- Siapkan rollback atau forward-fix strategy.
+
+---
+
+# 8. PHASE 5 — DATABASE MIGRATION EXECUTION
+
+Gunakan script operasional yang tersedia:
+
+```bash
+scripts/ops/db-migrate.sh
+```
+
+Sebelum menjalankan:
+
+1. Pastikan target database benar.
+2. Pastikan environment production sudah dipilih.
+3. Periksa migration history.
+4. Pastikan backup tersedia.
+5. Pastikan tidak ada migration yang belum direview.
+6. Pastikan tidak ada perintah destructive yang tidak disetujui.
+
+Jalankan migration menggunakan mekanisme Supabase CLI atau mekanisme resmi yang sudah dipakai proyek.
+
+Jangan menjalankan SQL migration secara manual apabila script resmi proyek sudah mengatur urutan, logging, dan validasi.
+
+Setelah migration:
+
+- Verifikasi seluruh migration tercatat.
+- Verifikasi tabel.
+- Verifikasi indexes.
+- Verifikasi constraints.
+- Verifikasi functions.
+- Verifikasi triggers.
+- Verifikasi grants.
+- Verifikasi RLS.
+- Verifikasi seed/reference data.
+
+Jika migration gagal:
+- Hentikan proses.
+- Catat error.
+- Identifikasi penyebab.
+- Jangan mengulang secara membabi buta.
+- Jangan menghapus migration history untuk memaksa deployment.
+
+---
+
+# 9. PHASE 6 — ROW LEVEL SECURITY VERIFICATION
+
+Jalankan:
+
+```bash
+scripts/ops/db-verify-rls.sh
+```
+
+Periksa apakah script benar-benar menguji RLS atau hanya memeriksa keberadaan policy.
+
+Jika belum cukup, tingkatkan script agar memverifikasi:
+
+- RLS enabled.
+- RLS forced jika memang diperlukan dan kompatibel.
+- Policy SELECT.
+- Policy INSERT.
+- Policy UPDATE.
+- Policy DELETE.
+- Tenant ownership.
+- Membership verification.
+- Role restrictions.
+- Function permissions.
+- Storage access.
+
+## 9.1 Multi-Company Security Test
+
+Gunakan minimal dua perusahaan:
+
+- Company A.
+- Company B.
+
+Gunakan beberapa pengguna dengan role berbeda.
+
+Uji:
+1. User A membaca data A.
+2. User A mencoba membaca data B.
+3. User A mengubah data A.
+4. User A mencoba mengubah data B.
+5. User A mencoba menghapus data B.
+6. User non-member mencoba mengakses Company A.
+7. Read-only user mencoba menulis data.
+8. Department-limited user mencoba membaca department lain.
+9. User mencoba mengganti company_id melalui request.
+10. User mencoba mengakses file company lain.
+
+Hasil yang diharapkan:
+
+- Akses sah berhasil.
+- Akses tidak sah ditolak.
+- Tidak ada kebocoran data.
+- Tidak ada privilege escalation.
+- Audit trail tetap konsisten.
+
+Gunakan test accounts dan data terisolasi.
+
+Jangan menjalankan pengujian destructive terhadap data production.
+
+Jangan menyatakan RLS aman hanya karena policy terdaftar.
+
+---
+
+# 10. PHASE 7 — REDIS RATE LIMITING
+
+Konfigurasikan:
+
+```env
+RATE_LIMIT_REDIS_URL=
+RATE_LIMIT_REDIS_TOKEN=
+```
+
+Audit implementasi rate limiting.
+
+Pastikan:
+
+- Redis client tersedia.
+- Authentication berhasil.
+- Connection timeout terdefinisi.
+- Request timeout terdefinisi.
+- Retry behavior terdefinisi.
+- Rate limit window terdefinisi.
+- Key namespace konsisten.
+- Per-user limit tersedia.
+- Per-IP limit tersedia jika sesuai.
+- Endpoint sensitif dilindungi.
+- Login dan authentication endpoint memiliki perlindungan.
+- API import dan export memiliki batas yang sesuai.
+
+Gunakan Redis-based atomic operation atau mekanisme rate limiter yang mendukung concurrency.
+
+Jangan membuat rate limiter berbasis in-memory Map sebagai satu-satunya proteksi pada multi-instance production deployment.
+
+## 10.1 Redis Failure Handling
+
+Tentukan perilaku ketika Redis tidak tersedia.
+
+Untuk endpoint sensitif seperti login, OTP, dan operasi berisiko tinggi, gunakan kebijakan fail-closed jika sesuai dengan threat model.
+
+Untuk endpoint non-kritis, fail-open hanya boleh diterapkan dengan justifikasi dan kompensasi yang jelas.
+
+Jangan mengembalikan error Redis mentah kepada pengguna.
+
+Buat test:
+- Normal request.
+- Request di bawah limit.
+- Request mencapai limit.
+- Request melebihi limit.
+- Redis unavailable.
+- Redis authentication failure.
+- Concurrent requests.
+
+---
+
+# 11. PHASE 8 — GEMINI API CONFIGURATION
+
+Konfigurasikan:
+
+```env
+GEMINI_API_KEY=
+```
+
+Periksa:
+
+- Gemini SDK atau API client yang digunakan.
+- Model identifier.
+- Server-side execution.
+- Timeout.
+- Retry.
+- Rate limit.
+- Error handling.
+- Usage control.
+- Token/cost monitoring.
+- Input validation.
+- Output validation.
+
+Pastikan Gemini API hanya dipanggil dari server.
+
+Jangan mengirim API key ke browser.
+
+Jika Gemini digunakan untuk:
+- Financial analysis.
+- Macro news interpretation.
+- Scenario recommendations.
+- Financial risk assessment.
+- Management insights.
+
+Maka pastikan:
+
+1. Output AI tidak dianggap sebagai fakta terverifikasi.
+2. Sumber data ditampilkan.
+3. Tanggal sumber disimpan.
+4. Asumsi dipisahkan dari data aktual.
+5. Confidence atau uncertainty ditampilkan jika tersedia.
+6. Pengguna dapat meninjau hasil AI.
+7. AI tidak boleh mengubah transaksi keuangan tanpa persetujuan eksplisit.
+8. AI tidak boleh melakukan approval budget secara otomatis.
+9. Input perusahaan tidak boleh tercampur antar-tenant.
+10. Informasi rahasia tidak boleh dikirim ke AI tanpa kebijakan data yang sesuai.
+
+Jika fitur AI belum digunakan pada release tersebut, jadikan GEMINI_API_KEY optional dan dokumentasikan fitur yang akan dinonaktifkan.
+
+Jangan membuat aplikasi gagal total hanya karena Gemini tidak tersedia jika fitur AI bukan dependency inti.
+
+---
+
+# 12. PHASE 9 — HEALTH CHECK AND READINESS ENDPOINT
+
+Pastikan tersedia:
+
+```text
+GET /api/health/live
+GET /api/health/ready
+```
+
+Jika endpoint live belum ada, implementasikan.
+
+## 12.1 Liveness Endpoint
+
+`/api/health/live` digunakan untuk memeriksa apakah aplikasi masih hidup dan dapat memproses request.
+
+Ketentuan:
+- Tidak perlu melakukan query database.
+- Tidak perlu memanggil Gemini.
+- Tidak perlu memanggil Redis.
+- Response cepat.
+- Tidak membocorkan konfigurasi internal.
+
+Contoh response:
+
+```json
+{
+  "status": "LIVE",
+  "timestamp": "2026-11-29T00:00:00.000Z"
+}
+```
+
+## 12.2 Readiness Endpoint
+
+`/api/health/ready` digunakan untuk memastikan aplikasi siap melayani traffic.
+
+Jika:
+
+```env
+REQUIRE_SUPABASE_READY=true
+```
+
+maka koneksi dan akses database Supabase yang dibutuhkan aplikasi harus diverifikasi.
+
+Periksa:
+- Required environment variables.
+- Supabase connectivity.
+- Database readiness.
+- Required schema/version.
+- Required application dependencies.
+
+Periksa Redis apabila rate limiting merupakan dependency wajib untuk melayani endpoint production.
+
+Periksa Gemini hanya apabila Gemini merupakan dependency wajib untuk fungsi aplikasi yang sedang dinyatakan ready.
+
+Jangan membuat readiness gagal hanya karena layanan opsional tidak tersedia.
+
+## 12.3 Readiness Response
+
+Jika seluruh dependency wajib siap:
+
+```json
+{
+  "status": "READY",
+  "timestamp": "2026-11-29T00:00:00.000Z",
+  "checks": {
+    "environment": "READY",
+    "supabase": "READY",
+    "database": "READY",
+    "redis": "READY"
+  }
+}
+```
+
+Jika dependency wajib gagal:
+
+- HTTP status 503.
+- Status NOT_READY.
+- Informasi internal sensitif tidak ditampilkan.
+- Detail teknis dicatat di server log.
+
+Contoh:
+
+```json
+{
+  "status": "NOT_READY",
+  "timestamp": "2026-11-29T00:00:00.000Z",
+  "checks": {
+    "environment": "READY",
+    "supabase": "FAILED",
+    "database": "UNKNOWN"
+  }
+}
+```
+
+Jangan menampilkan:
+- Secret.
+- Database password.
+- API key.
+- Internal connection string.
+- Stack trace.
+- User data.
+
+Tambahkan timeout agar readiness endpoint tidak menggantung.
+
+Jika menggunakan caching, tentukan TTL dan pastikan hasil tidak menyembunyikan dependency failure terlalu lama.
+
+---
+
+# 13. PHASE 10 — BUILD VALIDATION
+
+Pastikan package.json memiliki script yang benar.
+
+Minimal:
+
+```json
+{
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}
+```
+
+Sesuaikan dengan tool dan struktur proyek yang benar-benar digunakan.
+
+Jangan menambahkan script yang tidak memiliki implementasi.
+
+Jalankan:
+
+```bash
+npm install
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+```
+
+Gunakan lockfile yang sesuai dan pertimbangkan `npm ci` pada CI/CD agar dependency installation reproducible.
+
+Jika ada kegagalan:
+1. Baca error lengkap.
+2. Identifikasi file.
+3. Perbaiki akar masalah.
+4. Jalankan ulang perintah.
+5. Catat hasil.
+
+Jangan menonaktifkan TypeScript checking, ESLint, atau build validation hanya untuk membuat build terlihat berhasil.
+
+---
+
+# 14. PHASE 11 — PRODUCTION SERVER STARTUP
+
+Setelah build berhasil, jalankan:
+
+```bash
+npm start
+```
+
+Gunakan environment production.
+
+Periksa:
+- Server startup.
+- Port binding.
+- Host binding.
+- Application logs.
+- Route availability.
+- API response.
+- Supabase connection.
+- Session handling.
+- Static assets.
+- Error handling.
+
+Jika lingkungan tidak memungkinkan server dijalankan secara persisten, jelaskan batasannya dan lakukan smoke test dengan cara yang tersedia.
+
+Jangan mengklaim server production aktif apabila proses hanya berjalan sementara di environment pengembangan.
+
+---
+
+# 15. PHASE 12 — SMOKE TEST
+
+Setelah server berjalan, jalankan:
+
+```bash
+curl -i http://localhost:3000/api/health/live
+```
+
+Kemudian:
+
+```bash
+curl -i http://localhost:3000/api/health/ready
+```
+
+Target:
+
+| Endpoint | Expected result |
+|---|---|
+| /api/health/live | HTTP 200, LIVE |
+| /api/health/ready | HTTP 200, READY |
+| /api/health/ready saat dependency wajib gagal | HTTP 503, NOT_READY |
+
+Lanjutkan dengan smoke test:
+
+- Login page.
+- Authentication.
+- Protected dashboard.
+- Company switcher.
+- Company data isolation.
+- Budget page.
+- Actual page.
+- Forecast page.
+- Reporting page.
+- API error handling.
+- Unauthorized access.
+- Invalid request.
+
+Jangan menggunakan data keuangan production sungguhan untuk pengujian destruktif.
+
+---
+
+# 16. PHASE 13 — PRODUCTION SECURITY HARDENING
+
+Periksa:
+
+- Secret management.
+- HTTPS enforcement.
+- Secure cookies.
+- HttpOnly cookies.
+- SameSite configuration.
+- CSRF protection sesuai jenis autentikasi.
+- XSS prevention.
+- Input validation.
+- SQL injection prevention.
+- API authorization.
+- Rate limiting.
+- Content Security Policy.
+- Security headers.
+- CORS policy.
+- File upload validation.
+- File size limit.
+- MIME validation.
+- Sensitive error suppression.
+- Dependency vulnerability.
+
+Periksa juga:
+- Tidak ada service-role key dalam browser bundle.
+- Tidak ada Gemini key dalam client code.
+- Tidak ada Redis token dalam client code.
+- Tidak ada secret dalam Git.
+- Tidak ada default password.
+- Tidak ada test credentials production.
+- Tidak ada endpoint debug yang terbuka.
+
+Jangan mengklaim keamanan sempurna. Laporkan keterbatasan yang masih ada.
+
+---
+
+# 17. PHASE 14 — BACKUP, ROLLBACK, DAN DISASTER RECOVERY
+
+Siapkan:
+
+- Pre-deployment backup.
+- Migration backup strategy.
+- Database restore procedure.
+- Application rollback.
+- Environment rollback.
+- Incident response.
+- Recovery verification.
+
+Pastikan:
+- Backup memiliki timestamp.
+- Backup disimpan secara aman.
+- Backup tidak dapat diakses publik.
+- Restore pernah diuji pada environment non-production.
+- Migration yang destructive memiliki strategi pemulihan.
+
+Bedakan rollback aplikasi dan rollback database.
+
+Jangan mengandalkan rollback otomatis jika migration telah mengubah atau menghapus data.
+
+---
+
+# 18. PHASE 15 — DEPLOYMENT PROVIDER CONFIGURATION
+
+Identifikasi deployment platform yang digunakan.
+
+Contoh:
+- Vercel.
+- Google Cloud Run.
+- Google App Hosting.
+- Docker-based hosting.
+- Platform lain yang telah disetujui.
+
+Jangan mengasumsikan Google AI Studio otomatis merupakan hosting production untuk Next.js.
+
+Jika platform belum ditentukan:
+1. Berikan analisis kompatibilitas.
+2. Rekomendasikan opsi yang sesuai.
+3. Identifikasi kebutuhan runtime.
+4. Identifikasi kebutuhan environment variables.
+5. Jelaskan konfigurasi build dan start.
+6. Tunggu persetujuan sebelum melakukan deployment eksternal.
+
+Jika menggunakan Docker, periksa:
+- Dockerfile.
+- Multi-stage build.
+- Non-root runtime user.
+- Minimal production image.
+- Environment variable injection.
+- Health check.
+- Signal handling.
+- Graceful shutdown.
+
+Jangan menaruh secret ke dalam Docker image atau source repository.
+
+---
+
+# 19. PHASE 16 — FINAL DEPLOYMENT CHECKLIST
+
+Gunakan checklist berikut:
+
+## Environment
+- [ ] Semua environment variable wajib tersedia.
+- [ ] Tidak ada placeholder production.
+- [ ] Secret tidak terekspos ke browser.
+- [ ] Gemini key hanya digunakan di server.
+- [ ] Redis credentials valid.
+- [ ] Supabase credentials valid.
+
+## Database
+- [ ] Migration 0001–0017 telah diverifikasi sesuai file aktual.
+- [ ] Migration history konsisten.
+- [ ] Database schema valid.
+- [ ] Foreign keys valid.
+- [ ] Indexes tersedia.
+- [ ] RLS aktif.
+- [ ] Tenant isolation teruji.
+- [ ] Backup tersedia.
+
+## Application
+- [ ] npm run lint berhasil.
+- [ ] npm run typecheck berhasil.
+- [ ] npm run test berhasil.
+- [ ] npm run build berhasil.
+- [ ] npm start berhasil dijalankan.
+- [ ] Tidak ada critical startup error.
+
+## API
+- [ ] Health live berfungsi.
+- [ ] Health ready berfungsi.
+- [ ] Unauthorized request ditolak.
+- [ ] Rate limiting berjalan.
+- [ ] Error response aman.
+
+## Security
+- [ ] Service-role key tidak terekspos.
+- [ ] SESSION_SECRET valid.
+- [ ] RLS diverifikasi.
+- [ ] RBAC diverifikasi.
+- [ ] HTTPS dikonfigurasi.
+- [ ] Secure cookies dikonfigurasi.
+- [ ] Security headers diperiksa.
+
+## Operations
+- [ ] Monitoring tersedia.
+- [ ] Logging tersedia.
+- [ ] Backup strategy tersedia.
+- [ ] Restore procedure tersedia.
+- [ ] Rollback procedure tersedia.
+- [ ] Incident response tersedia.
+
+---
+
+# 20. PERINTAH EKSEKUSI UTAMA
+
+Gunakan urutan berikut sebagai baseline.
+
+### Step 1 — Environment audit
+
+```bash
+node --version
+npm --version
+npm ci
+```
+
+Validasi environment tanpa mencetak secret.
+
+### Step 2 — Migration audit
+
+```bash
+scripts/ops/db-migrate.sh
+```
+
+Jalankan hanya setelah target database, backup, dan migration review dipastikan benar.
+
+### Step 3 — RLS verification
+
+```bash
+scripts/ops/db-verify-rls.sh
+```
+
+Pastikan hasilnya mencakup pengujian tenant isolation, bukan sekadar keberadaan policy.
+
+### Step 4 — Quality checks
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+```
+
+### Step 5 — Production build
+
+```bash
+npm run build
+```
+
+### Step 6 — Start application
+
+```bash
+npm start
+```
+
+### Step 7 — Health checks
+
+```bash
+curl -i http://localhost:3000/api/health/live
+curl -i http://localhost:3000/api/health/ready
+```
+
+### Step 8 — Smoke tests
+
+Jalankan pengujian login, protected route, multi-company, budget, actual, reporting, dan API authorization.
+
+Catatan: periksa permission script dan cara eksekusi sesuai environment. Jika script tidak executable, gunakan interpreter yang sesuai setelah memastikan isinya aman.
+
+---
+
+# 21. REQUIRED FINAL REPORT
+
+Setelah pekerjaan selesai, buat laporan dengan format:
+
+1. Executive Summary.
+2. Source Code Audit.
+3. Environment Configuration Audit.
+4. Supabase Connection Report.
+5. Migration Execution Report.
+6. Database Integrity Report.
+7. RLS Verification Report.
+8. Multi-Company Security Test.
+9. Redis Rate Limiting Report.
+10. Gemini API Configuration Report.
+11. Health Check Report.
+12. Lint and Typecheck Report.
+13. Unit and Integration Test Report.
+14. Production Build Report.
+15. Server Startup Report.
+16. Smoke Test Report.
+17. Security Hardening Report.
+18. Backup and Rollback Report.
+19. Deployment Provider Readiness.
+20. Remaining Issues.
+21. Technical Debt.
+22. Final Deployment Checklist.
+23. Final Recommendation.
+
+Untuk setiap pemeriksaan cantumkan:
+
+- Status.
+- Perintah yang dijalankan.
+- Hasil aktual.
+- Bukti atau output yang relevan.
+- File yang diubah.
+- Risiko yang tersisa.
+
+Gunakan status:
+- PASS.
+- FAIL.
+- BLOCKED.
+- NOT TESTED.
+- NOT APPLICABLE.
+
+---
+
+# 22. FINAL RELEASE DECISION
+
+Berikan salah satu keputusan berikut:
+
+**READY FOR PRODUCTION**
+
+Hanya jika seluruh pemeriksaan kritis berhasil dan tidak ada blocker keamanan atau integritas data.
+
+**CONDITIONALLY READY**
+
+Jika terdapat gap non-kritis yang diketahui, memiliki mitigasi, dan diterima secara formal.
+
+**NOT READY FOR PRODUCTION**
+
+Jika terdapat kegagalan migration, kebocoran tenant, secret exposure, critical vulnerability, build failure, atau dependency wajib yang tidak berfungsi.
+
+Jangan mengubah hasil FAIL menjadi PASS hanya untuk menyelesaikan pekerjaan.
+
+---
+
+# 23. INSTRUKSI AKHIR
+
+Mulai pekerjaan dengan memeriksa seluruh source code FINOVA yang tersedia.
+
+Jangan langsung menjalankan migration production atau mengubah data production sebelum:
+- Target environment diverifikasi.
+- Backup tersedia.
+- Migration diaudit.
+- Risiko perubahan dipahami.
+- Persetujuan deployment diberikan.
+
+Perbaiki masalah yang ditemukan jika akses dan lingkungan memungkinkan.
+
+Jika tidak dapat mengakses Supabase production, Redis, Gemini, atau hosting provider:
+- Jangan mengarang hasil.
+- Tandai pemeriksaan sebagai BLOCKED atau NOT TESTED.
+- Berikan langkah yang harus dijalankan pemilik environment.
+- Jelaskan bukti yang perlu dikirim untuk melanjutkan.
+
+Utamakan keamanan, integritas data keuangan, dan isolasi antarperusahaan di atas kecepatan deployment.
+
+**Target akhir: FINOVA berhasil melewati production readiness verification dan memiliki prosedur deployment yang dapat diulang, diaudit, serta dipelihara oleh tim engineering.**

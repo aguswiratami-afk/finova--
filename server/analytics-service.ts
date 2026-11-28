@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import Decimal from 'decimal.js';
 import {DEV_SAMPLE_IDS} from './auth-store.ts';
+import {operationsStore} from './operations-store.ts';
 import {computeAvailableBudget, roundMoney, sumMoney, toDecimal} from '../src/lib/financial/decimal.ts';
 import {
   computeDepartmentBreakdown,
@@ -369,22 +370,43 @@ class AnalyticsService {
       membership.company_id === DEV_SAMPLE_IDS.COMP_1_ID ||
       membership.company_id === DEV_SAMPLE_IDS.COMP_2_ID;
 
+    const scopedDeptIds = membership.scoped_department_ids;
+
     if (!isDemo) {
+      const opsFacts = operationsStore.exportAnalyticalFactsForCompany(membership.company_id, false);
+      if (opsFacts.length === 0) {
+        return {
+          origin: 'COMPANY_LEDGER_EMPTY',
+          facts: [],
+          balance: null,
+          exposures: [],
+        };
+      }
+      const filteredOpsFacts =
+        scopedDeptIds && scopedDeptIds.length > 0
+          ? opsFacts.filter((f) => scopedDeptIds.includes(f.department_id))
+          : opsFacts;
       return {
-        origin: 'COMPANY_LEDGER_EMPTY',
-        facts: [],
+        origin: 'SANDBOX_OPERATIONAL',
+        facts: filteredOpsFacts,
         balance: null,
         exposures: [],
       };
     }
 
     const demo = buildDemoFactsForCompany(membership.company_id);
+    const runtimeMutations = operationsStore.exportAnalyticalFactsForCompany(
+      membership.company_id,
+      true,
+    );
+    const combinedFacts =
+      runtimeMutations.length > 0 ? [...demo.facts, ...runtimeMutations] : demo.facts;
+
     // Strict department-level scope filtering if member_scopes restricts departments
-    const scopedDeptIds = membership.scoped_department_ids;
     const filteredFacts =
       scopedDeptIds && scopedDeptIds.length > 0
-        ? demo.facts.filter((f) => scopedDeptIds.includes(f.department_id))
-        : demo.facts;
+        ? combinedFacts.filter((f) => scopedDeptIds.includes(f.department_id))
+        : combinedFacts;
 
     return {
       origin: 'SANDBOX_SAMPLE',
@@ -556,6 +578,16 @@ class AnalyticsService {
     const reconciledCount = filteredFacts.filter((f) => f.reconciled).length;
     const unreconciledCount = filteredFacts.length - reconciledCount;
 
+    const expectedAvail = computeAvailableBudget(
+      pnl.totals.expenseBudget,
+      pnl.totals.expenseActual,
+      pnl.totals.expenseCommitment,
+      decimals,
+      rounding,
+    );
+    const reconDiff = toDecimal(expectedAvail).minus(toDecimal(pnl.totals.expenseAvailable));
+    const freshnessState = operationsStore.getCompanyDataFreshness(membership.company_id);
+
     const actions = this.actionPlans.get(membership.company_id) || [];
 
     return {
@@ -583,6 +615,14 @@ class AnalyticsService {
         total_available_budget: pnl.totals.expenseAvailable,
         reconciled_fact_count: reconciledCount,
         unreconciled_fact_count: unreconciledCount,
+        reconciled: reconDiff.isZero(),
+        reconciliation_difference: roundMoney(reconDiff, decimals, rounding),
+      },
+      freshness: {
+        source_updated_at: freshnessState.sourceUpdatedAt,
+        analytics_calculated_at: new Date().toISOString(),
+        data_version: freshnessState.dataVersion,
+        freshness_policy: 'REALTIME_DIRECT',
       },
       kpis,
       pnl_rows: pnl.rows,

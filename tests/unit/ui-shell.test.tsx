@@ -4,6 +4,7 @@ import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 import {DataTable} from '@/src/components/data-display/DataTable';
 import {ModalDialog} from '@/src/components/dialogs/ModalDialog';
+import {ErrorBoundary} from '@/src/components/feedback/ErrorBoundary';
 import {ToastProvider} from '@/src/components/feedback/ToastContext';
 import {AuthProvider} from '@/src/features/auth/AuthContext';
 import {AuthPage} from '@/src/features/auth/AuthPage';
@@ -120,5 +121,60 @@ describe('FINOVA Shared UI Shell Components', () => {
     expect(screen.getByLabelText(/Kode Perusahaan/i)).toBeInTheDocument();
 
     vi.unstubAllGlobals();
+  });
+
+  it('recovers via ErrorBoundary retry, detects lazy chunk failures, and resets on route change', () => {
+    const consoleErr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onError = vi.fn();
+
+    let shouldThrow = true;
+    const FlakyChild = () => {
+      if (shouldThrow) {
+        throw new Error('Sensitive internal stack detail: DB_SECRET_123');
+      }
+      return <div>Healthy Module Content</div>;
+    };
+
+    const {rerender} = render(
+      <ErrorBoundary resetKey="dashboard" maxRetries={2} onError={onError}>
+        <FlakyChild />
+      </ErrorBoundary>,
+    );
+
+    const alertBox = screen.getByRole('alert');
+    expect(alertBox).toHaveTextContent('Terjadi Kesalahan Tampilan');
+    expect(alertBox.textContent).not.toContain('DB_SECRET_123');
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({isChunkError: false}));
+
+    // Fix child and click inline retry
+    shouldThrow = false;
+    fireEvent.click(screen.getByRole('button', {name: /Muat Ulang Tampilan/i}));
+    expect(screen.getByText('Healthy Module Content')).toBeInTheDocument();
+
+    // Verify resetKey auto-resets when route navigates away from broken module
+    const ChunkBrokenChild = ({broken}: {broken: boolean}) => {
+      if (broken) {
+        const err = new Error('Failed to fetch dynamically imported module /assets/charts.js');
+        err.name = 'ChunkLoadError';
+        throw err;
+      }
+      return <div>Recovered Route Content</div>;
+    };
+
+    rerender(
+      <ErrorBoundary resetKey="reports" onError={onError}>
+        <ChunkBrokenChild broken />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Pembaruan Modul Diperlukan');
+    expect(screen.getByRole('button', {name: /Muat Ulang Halaman/i})).toBeInTheDocument();
+
+    rerender(
+      <ErrorBoundary resetKey="forecasts" onError={onError}>
+        <ChunkBrokenChild broken={false} />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('Recovered Route Content')).toBeInTheDocument();
+    consoleErr.mockRestore();
   });
 });

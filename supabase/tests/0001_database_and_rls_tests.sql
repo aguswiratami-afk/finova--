@@ -247,6 +247,69 @@ BEGIN
   RESET ROLE;
 
   RAISE NOTICE 'TEST 7 PASSED: Revoked member loses all company access immediately.';
+
+  -- ---------------------------------------------------------------------------
+  -- TEST 8: Consolidation Elimination RLS & Duplicate Elimination Prevention
+  -- ---------------------------------------------------------------------------
+  INSERT INTO public.consolidation_groups (id, group_code, group_name, reporting_currency)
+  VALUES ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'GRP-TEST-01', 'Test Group 01', 'IDR');
+  INSERT INTO public.consolidation_group_members (consolidation_group_id, company_id, ownership_pct, consolidation_method)
+  VALUES
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', v_comp_a, 100.0000, 'FULL'),
+    ('cccccccc-cccc-cccc-cccc-cccccccccccc', v_comp_b, 100.0000, 'FULL');
+
+  PERFORM set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', TRUE);
+  PERFORM set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', TRUE);
+
+  INSERT INTO public.consolidation_elimination_entries (
+    consolidation_group_id, reporting_period, seller_company_id, buyer_company_id,
+    intercompany_account_code, reference_tx_id, category, transaction_currency,
+    transaction_amount, reporting_currency, exchange_rate_used, reporting_amount,
+    status, created_by
+  ) VALUES (
+    'cccccccc-cccc-cccc-cccc-cccccccccccc', '2026-01', v_comp_a, v_comp_b,
+    '4900-IC', 'IC-REF-001', 'REVENUE_COGS', 'IDR',
+    100000000, 'IDR', 1, 100000000,
+    'IDENTIFIED', '11111111-1111-1111-1111-111111111111'
+  );
+
+  BEGIN
+    INSERT INTO public.consolidation_elimination_entries (
+      consolidation_group_id, reporting_period, seller_company_id, buyer_company_id,
+      intercompany_account_code, reference_tx_id, category, transaction_currency,
+      transaction_amount, reporting_currency, exchange_rate_used, reporting_amount,
+      status, created_by
+    ) VALUES (
+      'cccccccc-cccc-cccc-cccc-cccccccccccc', '2026-01', v_comp_a, v_comp_b,
+      '4900-IC', 'IC-REF-001', 'REVENUE_COGS', 'IDR',
+      100000000, 'IDR', 1, 100000000,
+      'IDENTIFIED', '11111111-1111-1111-1111-111111111111'
+    );
+    RAISE EXCEPTION 'TEST 8a FAILED: Duplicate active elimination entry should be blocked!';
+  EXCEPTION WHEN unique_violation THEN
+    RAISE NOTICE 'TEST 8a PASSED: Duplicate active elimination rejected.';
+  END;
+
+  SET LOCAL ROLE authenticated;
+  PERFORM set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', TRUE);
+  PERFORM set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', TRUE);
+  BEGIN
+    INSERT INTO public.consolidation_elimination_entries (
+      consolidation_group_id, reporting_period, seller_company_id, buyer_company_id,
+      intercompany_account_code, reference_tx_id, category, transaction_currency,
+      transaction_amount, reporting_currency, exchange_rate_used, reporting_amount,
+      status, created_by
+    ) VALUES (
+      'cccccccc-cccc-cccc-cccc-cccccccccccc', '2026-01', v_comp_a, v_comp_b,
+      '4900-IC', 'IC-REF-UNAUTH', 'REVENUE_COGS', 'IDR',
+      50000000, 'IDR', 1, 50000000,
+      'IDENTIFIED', '33333333-3333-3333-3333-333333333333'
+    );
+    RAISE EXCEPTION 'TEST 8b FAILED: READ_ONLY member should not write consolidation eliminations!';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'TEST 8b PASSED: READ_ONLY member blocked from writing consolidation eliminations.';
+  END;
+  RESET ROLE;
 END $$;
 
 ROLLBACK;

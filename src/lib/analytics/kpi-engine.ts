@@ -8,6 +8,11 @@ import {
   sumMoney,
   toDecimal,
 } from '@/src/lib/financial/decimal';
+import {
+  computeBreakEvenPoint,
+  computeQuickRatio,
+  computeRoi,
+} from '@/src/lib/analytics/financial-formulas';
 import type {
   AnalyticalFactRecord,
   CompanyBalanceSnapshot,
@@ -138,6 +143,36 @@ export const OFFICIAL_KPI_DICTIONARY: KpiMetadata[] = [
     unit: 'DAYS',
     purposeId: 'Mengukur jumlah hari modal kerja tertahan antara pembayaran pemasok dan penagihan pelanggan.',
     purposeEn: 'Measures days cash is tied up across receivables, inventory, and payables.',
+  },
+  {
+    kpiId: 'KPI-LIQ-03',
+    nameId: 'Rasio Cepat (Quick Ratio)',
+    nameEn: 'Quick Ratio',
+    category: 'LIQUIDITY',
+    formula: '(CASH + CASH_EQUIV + MARKETABLE_SEC + NET_RECEIVABLES) / CURRENT_LIABILITIES',
+    unit: 'RATIO',
+    purposeId: 'Mengukur likuiditas jangka pendek tanpa mengandalkan persediaan.',
+    purposeEn: 'Measures immediate liquidity excluding inventory by default.',
+  },
+  {
+    kpiId: 'KPI-BEP-01',
+    nameId: 'Titik Impas Pendapatan (Break-Even Revenue)',
+    nameEn: 'Break-Even Revenue',
+    category: 'PROFITABILITY',
+    formula: 'FIXED_COSTS / CONTRIBUTION_MARGIN_RATIO',
+    unit: 'CURRENCY',
+    purposeId: 'Menunjukkan pendapatan minimum untuk menutup beban tetap pada rasio margin kontribusi saat ini.',
+    purposeEn: 'Shows minimum revenue needed to cover fixed costs at current contribution margin.',
+  },
+  {
+    kpiId: 'KPI-ROI-01',
+    nameId: 'Return on Investment Operasional (ROI %)',
+    nameEn: 'Operational ROI %',
+    category: 'CAPITAL',
+    formula: '((NET_OPERATIONAL_BENEFIT) / CAPEX_ACTUAL) * 100',
+    unit: 'PCT',
+    purposeId: 'Mengukur imbal hasil operasional (EBITDA terhadap realisasi investasi modal).',
+    purposeEn: 'Measures operational return of EBITDA against actual capital investment.',
   },
 ];
 
@@ -399,6 +434,51 @@ export function computeFinancialKpis(
       ? safeDivide(balance.current_assets, balance.current_liabilities, 2, method)
       : null;
 
+  const quickRatioResult = balance
+    ? computeQuickRatio(
+        {
+          cash: balance.cash_balance,
+          netReceivables: balance.accounts_receivable,
+          inventory: balance.inventory,
+          currentLiabilities: balance.current_liabilities,
+          period: 'CURRENT',
+        },
+        method,
+      )
+    : null;
+
+  const fixedCosts = opex.plus(toDecimal(totals.daActual)).plus(toDecimal(totals.financeActual));
+  const cmRatio = !rev.isZero() ? gp.div(rev) : new Decimal(0);
+  const breakEvenResult =
+    hasFacts && !rev.isZero()
+      ? computeBreakEvenPoint(
+          {
+            mode: 'REVENUE_RATIO',
+            fixedCosts: fixedCosts.toFixed(4),
+            contributionMarginRatio: cmRatio.toFixed(6),
+            period: 'CURRENT',
+          },
+          decimals,
+          method,
+        )
+      : null;
+
+  const capexActualDec = balance ? toDecimal(balance.capex_actual) : new Decimal(0);
+  const roiResult =
+    hasFacts && balance && capexActualDec.greaterThan(0)
+      ? computeRoi(
+          {
+            roiType: 'OPERATIONAL',
+            totalFinancialBenefit: ebitda.plus(capexActualDec).toFixed(4),
+            investmentCost: balance.capex_actual,
+            period: 'CURRENT',
+            benefitDefinition: 'EBITDA + Capital Recovery vs CapEx Actual',
+          },
+          decimals,
+          method,
+        )
+      : null;
+
   const completeness = (val: string | null): 'COMPLETE' | 'MISSING' =>
     !hasFacts ? 'MISSING' : val === null ? 'MISSING' : 'COMPLETE';
 
@@ -516,6 +596,39 @@ export function computeFinancialKpis(
       value: ccc,
       dataCompleteness: ccc ? 'COMPLETE' : 'MISSING',
       caveat: ccc ? null : 'Membutuhkan AR, AP, Inventory, Revenue, dan COGS.',
+    },
+    {
+      ...meta('KPI-LIQ-03'),
+      numerator: quickRatioResult?.quickAssets ?? null,
+      denominator: quickRatioResult?.currentLiabilities ?? null,
+      value: quickRatioResult?.ratio ?? null,
+      dataCompleteness: quickRatioResult?.ratio ? 'COMPLETE' : 'MISSING',
+      caveat:
+        quickRatioResult?.caveat ??
+        (balance ? null : 'Snapshot kas, piutang, dan liabilitas lancar belum tersedia (persediaan dikecualikan).'),
+    },
+    {
+      ...meta('KPI-BEP-01'),
+      numerator: hasFacts ? fixedCosts.toFixed(decimals) : null,
+      denominator: hasFacts && !rev.isZero() ? cmRatio.toFixed(4) : null,
+      value: breakEvenResult?.breakEvenRevenue ?? null,
+      dataCompleteness: breakEvenResult?.breakEvenRevenue ? 'COMPLETE' : 'MISSING',
+      caveat:
+        breakEvenResult?.caveat ??
+        (hasFacts ? null : 'Membutuhkan pendapatan, beban tetap, dan rasio margin kontribusi positif.'),
+    },
+    {
+      ...meta('KPI-ROI-01'),
+      numerator: roiResult?.netBenefit ?? null,
+      denominator: balance ? balance.capex_actual : null,
+      value: roiResult?.simpleRoiPct ?? null,
+      dataCompleteness: roiResult?.simpleRoiPct ? 'COMPLETE' : 'MISSING',
+      caveat:
+        !hasFacts || !balance
+          ? 'Membutuhkan EBITDA aktual dan data realisasi CapEx.'
+          : capexActualDec.lessThanOrEqualTo(0)
+            ? 'Realisasi CapEx nol atau belum tercatat; ROI operasional tidak terdefinisi.'
+            : null,
     },
   ];
 }

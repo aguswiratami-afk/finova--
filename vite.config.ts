@@ -33,6 +33,23 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('recharts') || id.includes('d3-')) return 'charts';
+            if (id.includes('lucide-react')) return 'icons';
+            if (id.includes('decimal.js')) return 'decimal';
+            if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('zod')) {
+              return 'forms';
+            }
+            if (id.includes('react-dom') || id.includes('/react/')) return 'react-vendor';
+            return 'vendor';
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',
       port: 3000,

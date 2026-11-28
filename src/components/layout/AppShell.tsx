@@ -35,6 +35,7 @@ export function AppShell({
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-6">
           <ErrorBoundary
+            resetKey={activeRoute}
             title={t.errors.boundaryTitle}
             description={t.errors.boundaryDesc}
             reloadLabel={t.errors.boundaryReload}

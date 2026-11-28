@@ -10,7 +10,9 @@ import type {
   ThemeMode,
   UserProfile,
 } from '../src/types/domain.ts';
+import type {CompanyInvitationRecord} from '../src/types/operations.ts';
 import {getServerEnv} from './env.ts';
+import {redactSensitiveData} from './observability.ts';
 
 interface StoredUserRecord {
   profile: UserProfile;
@@ -24,6 +26,7 @@ interface StoredCompanyRecord {
   company_name: string;
   legal_name: string | null;
   base_currency: string;
+  reporting_currency: string;
   default_locale: LocaleCode;
   fiscal_start_month: number;
   brand_color_tag: string;
@@ -55,8 +58,12 @@ export interface ServerAuditEntry {
   request_id: string;
   correlation_id: string;
   actor_user_id: string | null;
+  actor_email?: string | null;
   company_id: string | null;
   action: string;
+  resource_type?: string;
+  resource_id?: string | null;
+  source_ip?: string | null;
   outcome: 'SUCCESS' | 'DENIED' | 'ERROR';
   detail: string;
 }
@@ -141,6 +148,7 @@ class FinovaAuthStore {
   private companies = new Map<string, StoredCompanyRecord>();
   private memberships: StoredMembershipRecord[] = [];
   private sessions = new Map<string, StoredSessionRecord>();
+  private invitations: CompanyInvitationRecord[] = [];
   private auditEvents: ServerAuditEntry[] = [];
 
   constructor() {
@@ -154,6 +162,7 @@ class FinovaAuthStore {
       company_name: 'PT Nusantara Karya Finansia (DEMO)',
       legal_name: 'PT Nusantara Karya Finansia Tbk',
       base_currency: 'IDR',
+      reporting_currency: 'IDR',
       default_locale: 'id',
       fiscal_start_month: 1,
       brand_color_tag: '#0F2942',
@@ -167,6 +176,7 @@ class FinovaAuthStore {
       company_name: 'PT Nusantara Retailindo (DEMO)',
       legal_name: 'PT Nusantara Retailindo',
       base_currency: 'IDR',
+      reporting_currency: 'IDR',
       default_locale: 'id',
       fiscal_start_month: 1,
       brand_color_tag: '#1E3A5F',
@@ -185,6 +195,7 @@ class FinovaAuthStore {
       company_name: 'PT Delta Logistik Eksternal (ISOLATED)',
       legal_name: 'PT Delta Logistik Eksternal',
       base_currency: 'USD',
+      reporting_currency: 'USD',
       default_locale: 'en',
       fiscal_start_month: 1,
       brand_color_tag: '#334155',
@@ -222,27 +233,7 @@ class FinovaAuthStore {
         user_id: sampleUser.id,
         membership_status: 'ACTIVE',
         roles: [{role_code: 'CFO', role_name: 'Chief Financial Officer'}],
-        permissions: [
-          'company.read',
-          'company.update',
-          'budget.read',
-          'budget.approve',
-          'budget.publish',
-          'budget.lock',
-          'budget.transfer',
-          'actual.read',
-          'actual.reconcile',
-          'commitment.read',
-          'commitment.release',
-          'forecast.read',
-          'forecast.create',
-          'report.read',
-          'report.export',
-          'intelligence.read',
-          'intelligence.manage',
-          'audit.read',
-          'payroll.detail.read',
-        ],
+        permissions: FINOVA_PERMISSIONS.filter((perm) => perm !== 'platform.manage'),
       },
       {
         member_id: '33333333-3333-4333-8333-333333333302',
@@ -264,14 +255,50 @@ class FinovaAuthStore {
   }
 
   recordAudit(entry: Omit<ServerAuditEntry, 'id' | 'timestamp'>): void {
+    const safe = redactSensitiveData(entry) as Omit<ServerAuditEntry, 'id' | 'timestamp'>;
     this.auditEvents.unshift({
       id: crypto.randomUUID(),
       timestamp: new Date().toISOString(),
-      ...entry,
+      ...safe,
     });
-    if (this.auditEvents.length > 500) {
-      this.auditEvents.length = 500;
+    if (this.auditEvents.length > 2000) {
+      this.auditEvents.length = 2000;
     }
+  }
+
+  getAuditEventsForCompany(
+    companyId: string,
+    filters?: {
+      actor?: string;
+      action?: string;
+      resource_type?: string;
+      from?: string;
+      to?: string;
+    },
+  ): ServerAuditEntry[] {
+    return this.auditEvents.filter((ev) => {
+      if (ev.company_id !== companyId) return false;
+      if (
+        filters?.actor &&
+        !(ev.actor_email || ev.actor_user_id || '')
+          .toLowerCase()
+          .includes(filters.actor.toLowerCase())
+      ) {
+        return false;
+      }
+      if (filters?.action && !ev.action.toLowerCase().includes(filters.action.toLowerCase())) {
+        return false;
+      }
+      if (
+        filters?.resource_type &&
+        (ev.resource_type || '').toLowerCase() !== filters.resource_type.toLowerCase()
+      ) {
+        return false;
+      }
+      if (filters?.from && ev.timestamp < filters.from) return false;
+      if (filters?.to && ev.timestamp > `${filters.to}T23:59:59.999Z`) return false;
+      return true;
+    });
   }
 
   getRecentAuditCount(): number {
@@ -384,6 +411,7 @@ class FinovaAuthStore {
       company_name: input.company_name.trim(),
       legal_name: input.company_name.trim(),
       base_currency: input.base_currency.toUpperCase(),
+      reporting_currency: input.base_currency.toUpperCase(),
       default_locale: input.default_locale,
       fiscal_start_month: 1,
       brand_color_tag: '#0F2942',
@@ -910,6 +938,215 @@ class FinovaAuthStore {
     if (sid) {
       this.sessions.delete(sid);
     }
+  }
+
+  listAccessibleCompaniesForUser(userId: string): Array<{
+    company_id: string;
+    company_code: string;
+    company_name: string;
+    legal_name: string | null;
+    base_currency: string;
+    reporting_currency: string;
+    default_locale: LocaleCode;
+    fiscal_start_month: number;
+    status: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
+    roles: Array<{role_code: string; role_name: string}>;
+    permissions: string[];
+    policy: CompanyPolicySummary;
+  }> {
+    const list: Array<{
+      company_id: string;
+      company_code: string;
+      company_name: string;
+      legal_name: string | null;
+      base_currency: string;
+      reporting_currency: string;
+      default_locale: LocaleCode;
+      fiscal_start_month: number;
+      status: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
+      roles: Array<{role_code: string; role_name: string}>;
+      permissions: string[];
+      policy: CompanyPolicySummary;
+    }> = [];
+    for (const m of this.memberships) {
+      if (m.user_id !== userId || m.membership_status !== 'ACTIVE') continue;
+      const company = this.companies.get(m.company_id);
+      if (!company) continue;
+      list.push({
+        company_id: company.id,
+        company_code: company.company_code,
+        company_name: company.company_name,
+        legal_name: company.legal_name,
+        base_currency: company.base_currency,
+        reporting_currency: company.reporting_currency,
+        default_locale: company.default_locale,
+        fiscal_start_month: company.fiscal_start_month,
+        status: company.status,
+        roles: m.roles,
+        permissions: m.permissions,
+        policy: company.policy,
+      });
+    }
+    return list;
+  }
+
+  createAdditionalCompanyForUser(
+    userId: string,
+    input: {
+      company_code: string;
+      company_name: string;
+      legal_name?: string | null;
+      base_currency: string;
+      reporting_currency?: string;
+      default_locale: LocaleCode;
+      fiscal_start_month: number;
+    },
+  ): StoredCompanyRecord {
+    const normalizedCode = input.company_code.trim().toUpperCase();
+    for (const c of this.companies.values()) {
+      if (c.company_code === normalizedCode) {
+        throw new AppError('CONFLICT', `Kode perusahaan '${normalizedCode}' sudah digunakan.`, 409);
+      }
+    }
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new AppError('UNAUTHORIZED', 'Pengguna tidak ditemukan.', 401);
+    }
+
+    const companyId = crypto.randomUUID();
+    const company: StoredCompanyRecord = {
+      id: companyId,
+      company_code: normalizedCode,
+      company_name: input.company_name.trim(),
+      legal_name: input.legal_name?.trim() || input.company_name.trim(),
+      base_currency: input.base_currency.toUpperCase(),
+      reporting_currency: (input.reporting_currency || input.base_currency).toUpperCase(),
+      default_locale: input.default_locale,
+      fiscal_start_month: input.fiscal_start_month,
+      brand_color_tag: '#0F2942',
+      status: 'ACTIVE',
+      policy: defaultPolicy(companyId),
+    };
+
+    const membership: StoredMembershipRecord = {
+      member_id: crypto.randomUUID(),
+      company_id: companyId,
+      user_id: userId,
+      membership_status: 'ACTIVE',
+      roles: [{role_code: 'COMPANY_OWNER', role_name: 'Company Owner'}],
+      permissions: FINOVA_PERMISSIONS.filter((p) => p !== 'platform.manage'),
+    };
+
+    // Atomic creation: company + policy + owner membership committed together
+    this.companies.set(companyId, company);
+    this.memberships.push(membership);
+    return {...company, policy: {...company.policy}};
+  }
+
+  updateCompanyRecord(
+    companyId: string,
+    patch: {
+      company_name?: string;
+      legal_name?: string | null;
+      base_currency?: string;
+      reporting_currency?: string;
+      default_locale?: LocaleCode;
+      fiscal_start_month?: number;
+      status?: 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
+    },
+  ): StoredCompanyRecord {
+    const existing = this.companies.get(companyId);
+    if (!existing) {
+      throw new AppError('NOT_FOUND', 'Perusahaan tidak ditemukan.', 404);
+    }
+    const updated: StoredCompanyRecord = {
+      ...existing,
+      ...patch,
+      company_name: patch.company_name !== undefined ? patch.company_name.trim() : existing.company_name,
+      legal_name:
+        patch.legal_name !== undefined
+          ? patch.legal_name
+            ? patch.legal_name.trim()
+            : null
+          : existing.legal_name,
+    };
+    this.companies.set(companyId, updated);
+    return {...updated, policy: {...updated.policy}};
+  }
+
+  updateCompanyPolicyRecord(
+    companyId: string,
+    patch: Partial<CompanyPolicySummary>,
+  ): CompanyPolicySummary {
+    const existing = this.companies.get(companyId);
+    if (!existing) {
+      throw new AppError('NOT_FOUND', 'Perusahaan tidak ditemukan.', 404);
+    }
+    existing.policy = {
+      ...existing.policy,
+      ...patch,
+      company_id: companyId,
+    };
+    this.companies.set(companyId, existing);
+    return {...existing.policy};
+  }
+
+  getCompanyRecord(companyId: string): StoredCompanyRecord | null {
+    const c = this.companies.get(companyId);
+    return c ? {...c, policy: {...c.policy}} : null;
+  }
+
+  listMembersForCompany(companyId: string): Array<{
+    member_id: string;
+    user_id: string;
+    email: string;
+    full_name: string;
+    membership_status: string;
+    roles: Array<{role_code: string; role_name: string}>;
+  }> {
+    return this.memberships
+      .filter((m) => m.company_id === companyId)
+      .map((m) => {
+        const u = this.users.get(m.user_id)?.profile;
+        return {
+          member_id: m.member_id,
+          user_id: m.user_id,
+          email: u?.email || 'unknown@finova.local',
+          full_name: u?.full_name || 'FINOVA Member',
+          membership_status: m.membership_status,
+          roles: m.roles,
+        };
+      });
+  }
+
+  listInvitationsForCompany(companyId: string): CompanyInvitationRecord[] {
+    return this.invitations.filter((inv) => inv.company_id === companyId);
+  }
+
+  createInvitation(
+    companyId: string,
+    invitedByUserId: string,
+    email: string,
+    roleCode: string,
+  ): CompanyInvitationRecord {
+    const normalized = email.trim().toLowerCase();
+    const existingPending = this.invitations.find(
+      (i) => i.company_id === companyId && i.email === normalized && i.status === 'PENDING',
+    );
+    if (existingPending) {
+      throw new AppError('CONFLICT', `Undangan aktif untuk '${normalized}' sudah ada.`, 409);
+    }
+    const inv: CompanyInvitationRecord = {
+      id: crypto.randomUUID(),
+      company_id: companyId,
+      email: normalized,
+      role_code: roleCode,
+      status: 'PENDING',
+      invited_by_user_id: invitedByUserId,
+      created_at: new Date().toISOString(),
+    };
+    this.invitations.unshift(inv);
+    return inv;
   }
 }
 

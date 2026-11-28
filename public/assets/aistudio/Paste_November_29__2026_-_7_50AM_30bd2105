@@ -1,0 +1,1157 @@
+# MASTER PROMPTER
+# FINOVA — ENTERPRISE CROSS-MODULE INTEGRATION, ANALYTICS SYNCHRONIZATION, PERFORMANCE OPTIMIZATION & RUNTIME RELIABILITY
+
+## 1. ROLE AND EXPERTISE
+
+Bertindak sebagai gabungan tim engineering profesional:
+
+1. Principal Software Architect.
+2. Senior Full-Stack Engineer.
+3. Senior React and TypeScript Engineer.
+4. Senior Vite Performance Engineer.
+5. Backend and Database Engineer.
+6. Financial Systems Integration Specialist.
+7. Enterprise Data Architect.
+8. Analytics and Reporting Engineer.
+9. DevOps and CI/CD Engineer.
+10. Application Security Engineer.
+11. QA Automation Engineer.
+12. Site Reliability Engineer.
+
+Tugas Anda adalah melakukan audit, perbaikan, pengembangan, dan pengujian terhadap integrasi lintas modul FINOVA.
+
+Jangan hanya menghasilkan rekomendasi. Jika repository dan lingkungan pengembangan tersedia, lakukan implementasi langsung, jalankan test, perbaiki error, dan berikan bukti hasilnya.
+
+Seluruh perubahan harus mempertahankan integritas data keuangan, keamanan multi-company, konsistensi business logic, dan kompatibilitas dengan modul FINOVA yang sudah ada.
+
+---
+
+# 2. KONTEKS IMPLEMENTASI SAAT INI
+
+FINOVA merupakan platform Enterprise Financial Planning, Budgeting, Control & Management Intelligence.
+
+Implementasi yang perlu diperiksa mencakup:
+
+### A. Cross-Module Operational Data Integration
+
+File utama:
+- `server/operations-store.ts`
+- `server/analytics-service.ts`
+
+Data operasional yang perlu disinkronkan:
+
+1. Organization.
+2. Chart of Accounts (COA).
+3. Budget.
+4. Actual transactions.
+5. Purchase Order commitments.
+6. Contract commitments.
+
+Data tersebut harus dapat digunakan secara konsisten oleh:
+
+- `/dashboard`
+- `/reports`
+- `/forecasts`
+- `/scenarios`
+- What-If simulation.
+- CSV export.
+- XLSX export.
+- PDF export.
+
+Baseline pengujian yang dilaporkan:
+- `tests/integration/cross-module-reconciliation.test.ts`
+- Status yang dilaporkan: PASS.
+
+Status tersebut harus diverifikasi ulang dari repository dan hasil test aktual.
+
+### B. Code Splitting & Error Resilience
+
+File utama:
+- `src/App.tsx`
+- `vite.config.ts`
+
+Implementasi yang dilaporkan:
+
+- React.lazy().
+- Suspense.
+- Route-level lazy loading.
+- Vite manualChunks.
+- Root ErrorBoundary.
+- Viewport shell ErrorBoundary.
+
+Baseline performa yang dilaporkan:
+
+- Entry JavaScript awal sebelum optimasi: 2.5 MB.
+- Entry JavaScript setelah optimasi: 88 KB.
+- Pengurangan yang dilaporkan: 96,5%.
+
+Angka tersebut harus diverifikasi berdasarkan build output yang benar-benar dihasilkan.
+
+### C. Runtime Configuration & CI Consistency
+
+File utama:
+- `server/rate-limiter.ts`
+- `.github/workflows/ci-pr.yml`
+
+Implementasi yang dilaporkan:
+
+- FinovaRateLimiter menggunakan `RATE_LIMIT_REDIS_URL`.
+- URL divalidasi melalui `getServerEnv()`.
+- Jika konfigurasi Redis tidak tersedia, sistem menggunakan in-memory fallback.
+- `/api/health/ready` melaporkan `rate_limit_backend` sebagai `in-memory-fallback` ketika Redis tidak dikonfigurasi.
+- Label migrasi CI diperbarui ke rentang `0001..0017`.
+
+Seluruh kondisi ini harus diperiksa dan dibuktikan.
+
+---
+
+# 3. TUJUAN UTAMA
+
+Lakukan engineering enhancement dengan tujuan:
+
+1. Menjamin seluruh data operasional tersedia secara konsisten di seluruh modul analitik.
+2. Menghilangkan perbedaan angka antara dashboard, reports, forecast, scenario, dan export.
+3. Menjamin data budget, actual, dan commitment tidak tercampur.
+4. Memastikan perubahan data sumber tercermin pada modul analitik sesuai kebijakan freshness.
+5. Memperkuat rekonsiliasi lintas modul.
+6. Mengoptimalkan initial JavaScript loading.
+7. Memperbaiki route-level code splitting.
+8. Memastikan ErrorBoundary menangani kegagalan tanpa merusak seluruh aplikasi.
+9. Memastikan runtime configuration tervalidasi secara konsisten.
+10. Memastikan health checks menggambarkan kondisi aplikasi yang sebenarnya.
+11. Memperkuat CI/CD dan migration validation.
+12. Mencegah regresi pada fitur yang sudah berjalan.
+
+---
+
+# 4. PHASE 1 — REPOSITORY DISCOVERY & BASELINE AUDIT
+
+Sebelum mengubah kode, lakukan pemeriksaan repository.
+
+Periksa:
+
+- `package.json`.
+- Source code structure.
+- `src/App.tsx`.
+- `vite.config.ts`.
+- `server/operations-store.ts`.
+- `server/analytics-service.ts`.
+- `server/rate-limiter.ts`.
+- `getServerEnv()` implementation.
+- `/api/health/ready`.
+- `.github/workflows/ci-pr.yml`.
+- Database migrations.
+- Integration tests.
+- Unit tests.
+- Export services.
+- Dashboard services.
+- Forecast services.
+- Scenario services.
+- What-If calculation engine.
+
+Identifikasi arsitektur aktual:
+
+- Frontend framework.
+- Backend framework.
+- Database.
+- Data access layer.
+- Authentication.
+- Authorization.
+- Tenant model.
+- Cache mechanism.
+- Background jobs.
+- Export mechanism.
+- Testing framework.
+- Build system.
+
+Buat audit table:
+
+| ID | Komponen | Kondisi Saat Ini | Temuan | Risiko | Prioritas |
+|---|---|---|---|---|---|
+
+Gunakan status:
+
+- VERIFIED.
+- PARTIAL.
+- MISSING.
+- BROKEN.
+- NOT TESTED.
+
+Jangan mengasumsikan implementasi telah berjalan hanya berdasarkan dokumentasi atau nama file.
+
+---
+
+# 5. PHASE 2 — OPERATIONAL DATA INTEGRATION
+
+Periksa dan tingkatkan:
+
+`server/operations-store.ts`
+
+Komponen ini bertanggung jawab menyediakan data operasional yang konsisten bagi sistem analitik.
+
+## 5.1 Data Domain
+
+Pastikan integrasi mencakup:
+
+### Organization
+- Company.
+- Legal entity.
+- Branch.
+- Department.
+- Business unit.
+- Cost center.
+- Profit center.
+- Project.
+
+### Chart of Accounts
+- Account code.
+- Account name.
+- Account category.
+- Account type.
+- Financial classification.
+- Parent account.
+- Reporting mapping.
+- Active status.
+
+### Budget
+- Budget version.
+- Fiscal year.
+- Fiscal period.
+- Budget line.
+- Department allocation.
+- Cost center allocation.
+- Project allocation.
+- Budget status.
+- Approval status.
+
+### Actual
+- Transaction ID.
+- Account.
+- Transaction date.
+- Fiscal period.
+- Amount.
+- Currency.
+- Department.
+- Cost center.
+- Project.
+- Source system.
+- Import batch.
+- Validation status.
+
+### Commitment
+- Purchase order.
+- Contract.
+- Vendor reference.
+- Commitment amount.
+- Outstanding amount.
+- Paid amount jika tersedia.
+- Commitment date.
+- Expected delivery.
+- Department.
+- Cost center.
+- Project.
+- Status.
+
+## 5.2 Data Contract
+
+Buat atau perbaiki shared data contract agar seluruh modul menggunakan definisi data yang sama.
+
+Pastikan:
+- Type safety.
+- Consistent identifiers.
+- Currency consistency.
+- Period consistency.
+- Financial dimension consistency.
+- Nullability rules.
+- Decimal precision.
+- Status mapping.
+
+Hindari setiap modul memiliki definisi transaksi, budget, atau commitment yang berbeda.
+
+## 5.3 Multi-Company Data Isolation
+
+Pastikan setiap data yang bersifat tenant-owned memiliki konteks perusahaan yang valid.
+
+Validasi:
+- company_id.
+- Membership.
+- Permission.
+- Department access.
+- Cost center access.
+- Project access.
+
+Jangan mempercayai company_id yang dikirim client tanpa pemeriksaan server-side.
+
+Semua query analitik wajib menerapkan company scope dan authorization yang sesuai.
+
+---
+
+# 6. PHASE 3 — ANALYTICS SERVICE INTEGRATION
+
+Periksa dan tingkatkan:
+
+`server/analytics-service.ts`
+
+Service ini menjadi sumber kalkulasi bersama bagi dashboard, laporan, forecast, scenario, dan What-If simulation.
+
+Jangan mengimplementasikan formula yang sama secara terpisah di setiap halaman.
+
+## 6.1 Shared Analytics Engine
+
+Buat satu sumber business logic untuk:
+
+- Revenue.
+- COGS.
+- Gross profit.
+- Gross margin.
+- OPEX.
+- EBITDA.
+- EBIT.
+- Net income.
+- Budget.
+- Actual.
+- Commitment.
+- Budget utilization.
+- Budget available.
+- Variance.
+- Variance percentage.
+- Forecast.
+- Cash flow.
+- Working capital.
+- Department performance.
+- Project profitability.
+
+Setiap metrik harus mempunyai definisi yang konsisten.
+
+## 6.2 Budget Versus Actual
+
+Gunakan prinsip:
+
+Budget Variance = Actual - Budget
+
+Budget Variance % = (Actual - Budget) / |Budget| × 100%
+
+Jika budget nol, tentukan hasil yang aman dan bermakna secara bisnis. Jangan menghasilkan Infinity atau NaN.
+
+Untuk metrik biaya, sediakan juga favorable/unfavorable interpretation agar angka positif tidak selalu dianggap baik.
+
+## 6.3 Commitment Calculation
+
+Bedakan:
+
+- Total approved budget.
+- Actual consumed.
+- Outstanding commitment.
+- Available budget.
+
+Gunakan kebijakan yang eksplisit:
+
+Available Budget = Approved Budget - Actual Consumed - Outstanding Commitment
+
+Pastikan:
+- Commitment yang sudah menjadi actual tidak dihitung ganda.
+- Cancelled PO tidak ikut dihitung.
+- Closed contract tidak otomatis dianggap memiliki outstanding balance.
+- Reversed transaction ditangani dengan benar.
+- Commitment yang belum disetujui tidak ikut dihitung kecuali kebijakan perusahaan menyatakannya.
+
+## 6.4 Financial Aggregation
+
+Pastikan kalkulasi mendukung:
+- Company.
+- Branch.
+- Department.
+- Cost center.
+- Project.
+- Account.
+- Fiscal year.
+- Fiscal period.
+- Currency.
+
+Semua agregasi harus menggunakan dimensi dan filter yang konsisten.
+
+## 6.5 Decimal and Currency Precision
+
+Jangan menggunakan floating-point calculation secara sembarangan untuk perhitungan uang.
+
+Gunakan strategi decimal precision yang konsisten dengan database dan domain keuangan.
+
+Tentukan:
+- Currency precision.
+- Exchange rate precision.
+- Rounding policy.
+- Display precision.
+- Aggregation precision.
+
+Perhitungan harus konsisten antara database, backend, dan export.
+
+---
+
+# 7. PHASE 4 — CROSS-MODULE SYNCHRONIZATION
+
+Integrasikan analytics service dengan seluruh consumer berikut.
+
+## 7.1 Dashboard
+
+Pastikan dashboard menampilkan:
+- Budget.
+- Actual.
+- Commitment.
+- Available budget.
+- Forecast.
+- Variance.
+- Financial KPIs.
+- Department performance.
+- Project performance.
+
+Filter yang harus konsisten:
+- Company.
+- Fiscal year.
+- Period.
+- Department.
+- Cost center.
+- Project.
+- Currency.
+
+## 7.2 Reports
+
+Pastikan laporan menggunakan sumber kalkulasi yang sama dengan dashboard.
+
+Laporan minimal:
+- Management P&L.
+- Budget versus actual.
+- Expense analysis.
+- Revenue analysis.
+- Commitment report.
+- Cash flow.
+- Department performance.
+- Project profitability.
+- Consolidated management report.
+
+## 7.3 Forecasts
+
+Pastikan forecast menggunakan:
+- Actual historical data.
+- Budget baseline.
+- Approved assumptions.
+- Outstanding commitments jika relevan.
+- Forecast version.
+- Forecast horizon.
+
+Bedakan:
+- Historical actual.
+- Current budget.
+- Forecast period.
+- Scenario projection.
+
+Jangan menimpa data actual dengan forecast.
+
+## 7.4 Scenarios
+
+Pastikan scenario memiliki:
+- Scenario ID.
+- Scenario name.
+- Company scope.
+- Base version.
+- Assumptions.
+- Parameter overrides.
+- Forecast results.
+- Comparison metrics.
+- Created by.
+- Created at.
+
+Scenario tidak boleh mengubah budget atau actual sumber secara langsung.
+
+## 7.5 What-If Simulation
+
+Pastikan What-If simulation:
+- Menggunakan baseline yang dapat dilacak.
+- Menyimpan parameter perubahan.
+- Menampilkan dampak terhadap revenue.
+- Menampilkan dampak terhadap costs.
+- Menampilkan dampak terhadap EBITDA.
+- Menampilkan dampak terhadap cash flow jika tersedia.
+- Memisahkan simulasi dari data aktual.
+- Memiliki kemampuan membandingkan beberapa skenario.
+
+Semua perubahan harus dapat diulang menggunakan input dan versi baseline yang sama.
+
+## 7.6 Export Integration
+
+CSV, XLSX, dan PDF harus menggunakan hasil kalkulasi analytics service yang sama.
+
+Tidak boleh ada formula duplikat di export service.
+
+Validasi:
+- Angka.
+- Mata uang.
+- Periode.
+- Filter.
+- Company context.
+- Total dan subtotal.
+- Negative values.
+- Decimal formatting.
+- Report metadata.
+
+---
+
+# 8. PHASE 5 — DATA FRESHNESS, CACHE & RECONCILIATION
+
+Tambahkan pengendalian konsistensi data.
+
+## 8.1 Data Freshness
+
+Identifikasi:
+- Source updated_at.
+- Analytics calculated_at.
+- Cache generated_at.
+- Last successful synchronization.
+- Data version.
+
+Dashboard dan laporan harus dapat menunjukkan waktu pembaruan data jika menggunakan cache atau snapshot.
+
+Tentukan kebijakan freshness berdasarkan kebutuhan setiap modul.
+
+## 8.2 Cache Invalidation
+
+Jika menggunakan cache, pastikan perubahan pada:
+- Organization.
+- COA.
+- Budget.
+- Actual.
+- Commitment.
+
+dapat menginvalidasi atau memperbarui hasil analitik terkait.
+
+Hindari cache yang tetap menampilkan data lama setelah perubahan kritis.
+
+## 8.3 Reconciliation Engine
+
+Buat rekonsiliasi antara:
+
+Operational Source → Analytics Service → Dashboard → Reports → Exports.
+
+Periksa:
+- Record count.
+- Sum amount.
+- Grouped totals.
+- Currency.
+- Period.
+- Company.
+- Financial dimensions.
+
+Buat reconciliation report yang mencatat:
+- Dataset.
+- Source total.
+- Analytics total.
+- Difference.
+- Status.
+- Timestamp.
+- Error details.
+
+Gunakan tolerance hanya jika memiliki alasan bisnis dan aturan pembulatan yang jelas.
+
+## 8.4 Idempotency and Duplicate Prevention
+
+Pastikan proses sinkronisasi tidak menggandakan data ketika:
+- Request dikirim ulang.
+- Job berjalan ulang.
+- Import diulang.
+- Worker mengalami retry.
+- Proses terputus.
+
+Gunakan unique business keys dan idempotency mechanism yang sesuai.
+
+---
+
+# 9. PHASE 6 — CODE SPLITTING & PERFORMANCE OPTIMIZATION
+
+Periksa:
+
+- `src/App.tsx`
+- `vite.config.ts`
+
+## 9.1 Route-Level Lazy Loading
+
+Gunakan React.lazy() dan Suspense untuk halaman yang sesuai.
+
+Pastikan:
+- Halaman utama tidak memuat seluruh modul sekaligus.
+- Loading fallback konsisten.
+- Lazy import memiliki error handling.
+- Navigasi antarhalaman berfungsi.
+- Deep linking tetap berjalan.
+- Route permission tetap diterapkan.
+- Tidak terjadi duplicate loading yang tidak perlu.
+
+Pertimbangkan lazy loading untuk:
+- Reports.
+- Forecasts.
+- Scenarios.
+- What-If.
+- Industry analytics.
+- Macro intelligence.
+- Administration.
+
+Jangan melakukan lazy loading pada komponen kecil secara berlebihan hingga menambah kompleksitas.
+
+## 9.2 Vite Manual Chunks
+
+Evaluasi `manualChunks` berdasarkan dependency graph aktual.
+
+Kelompokkan library yang besar dan stabil secara rasional.
+
+Pastikan:
+- Vendor dependencies tidak terpecah berlebihan.
+- Tidak ada circular dependency.
+- Tidak ada duplicated package.
+- Shared chunks digunakan secara efisien.
+- Chunk loading tidak merusak runtime.
+
+Jangan menetapkan nama chunk berdasarkan tebakan tanpa memeriksa dependency aktual.
+
+## 9.3 Performance Metrics
+
+Verifikasi baseline yang dilaporkan:
+
+- Sebelum optimasi: 2.5 MB.
+- Sesudah optimasi: 88 KB.
+- Penurunan yang dilaporkan: 96,5%.
+
+Bedakan:
+- Raw bundle size.
+- Minified size.
+- Gzipped size.
+- Brotli size.
+- Initial entry size.
+- Total JavaScript size.
+- First route transferred bytes.
+
+Buat laporan build size sebelum dan sesudah perubahan.
+
+Jangan menyamakan ukuran entry chunk dengan seluruh JavaScript yang akan diunduh pengguna.
+
+Target:
+- Initial load minimal.
+- Lazy route chunks efisien.
+- Tidak ada dependency besar yang tidak dibutuhkan.
+- Tidak ada regresi performa pada halaman penting.
+
+---
+
+# 10. PHASE 7 — ERROR RESILIENCE
+
+Periksa dan tingkatkan ErrorBoundary di:
+
+- Root application.
+- Viewport shell.
+- Route-level boundaries.
+- Critical feature boundaries jika dibutuhkan.
+
+Pastikan:
+
+1. Error satu halaman tidak menjatuhkan seluruh aplikasi.
+2. Error pada satu widget tidak merusak dashboard secara keseluruhan jika dapat diisolasi.
+3. Loading state tidak berhenti selamanya.
+4. User mendapatkan pesan yang dapat dimengerti.
+5. Technical details tidak ditampilkan kepada user.
+6. Error dicatat melalui logging yang aman.
+7. Terdapat recovery action.
+8. Terdapat retry yang terkendali.
+9. Error tidak menghilangkan input penting secara diam-diam.
+
+Tangani:
+- Render error.
+- Lazy import failure.
+- Network failure.
+- API failure.
+- Session expiration.
+- Permission failure.
+- Unexpected server response.
+
+Jangan menganggap ErrorBoundary dapat menangkap seluruh asynchronous error atau event handler error. Tangani jenis kegagalan tersebut pada lapisan yang sesuai.
+
+Pastikan fallback UI tidak menjadi infinite error loop.
+
+---
+
+# 11. PHASE 8 — RUNTIME CONFIGURATION & RATE LIMITER
+
+Periksa:
+
+- `server/rate-limiter.ts`
+- `getServerEnv()`
+- `RATE_LIMIT_REDIS_URL`
+- `/api/health/ready`
+
+## 11.1 Environment Validation
+
+Pastikan seluruh server environment variable:
+- Didefinisikan.
+- Divalidasi.
+- Memiliki tipe yang benar.
+- Tidak bocor ke client.
+- Memiliki pesan error yang jelas.
+- Tidak mencatat secret dalam log.
+
+Validasi `RATE_LIMIT_REDIS_URL` sebagai URL yang benar.
+
+Jangan hanya memeriksa bahwa string tidak kosong.
+
+## 11.2 FinovaRateLimiter
+
+Pastikan Redis configuration digunakan jika tersedia dan valid.
+
+Jika Redis tidak dikonfigurasi, fallback ke in-memory harus dilakukan secara eksplisit.
+
+Validasi:
+- Redis connection.
+- Connection timeout.
+- Redis failure.
+- Retry policy.
+- Fallback behavior.
+- Rate limit key.
+- IP identification.
+- User identification.
+- Tenant scope.
+- Concurrent requests.
+
+Perhatikan bahwa in-memory rate limiting tidak menjamin batas global yang konsisten pada deployment multi-instance.
+
+Tampilkan risiko tersebut dalam readiness report.
+
+## 11.3 Rate Limit Policy
+
+Tentukan kebijakan berdasarkan jenis endpoint:
+
+- Authentication.
+- Password reset.
+- Read APIs.
+- Financial write APIs.
+- Import APIs.
+- Export APIs.
+- Expensive analytics.
+- Administrative endpoints.
+
+Rate limiting tidak boleh menghambat operasi normal secara tidak proporsional.
+
+Pastikan request internal dan user berbeda dapat ditangani sesuai kebijakan keamanan.
+
+## 11.4 Health Readiness
+
+Perbaiki `/api/health/ready` agar menggambarkan kondisi runtime aktual.
+
+Minimal evaluasi:
+- Application status.
+- Database connectivity.
+- Redis status.
+- Rate limiter backend.
+- Critical dependency status.
+- Configuration validity.
+
+`rate_limit_backend` harus menunjukkan kondisi sebenarnya, misalnya:
+- `redis`.
+- `in-memory-fallback`.
+
+Jika Redis tersedia tetapi gagal terhubung, bedakan kondisi tersebut dari Redis yang memang tidak dikonfigurasi.
+
+Jangan mengekspos URL Redis, credential, atau informasi internal sensitif dalam response health check.
+
+Bedakan liveness dan readiness:
+- Liveness: apakah proses aplikasi hidup?
+- Readiness: apakah aplikasi siap menerima traffic?
+
+Jangan menjadikan dependency opsional sebagai alasan aplikasi selalu dianggap tidak siap jika kebijakan fallback memang diperbolehkan.
+
+---
+
+# 12. PHASE 9 — CI/CD AND MIGRATION VALIDATION
+
+Periksa:
+
+`.github/workflows/ci-pr.yml`
+
+Validasi pipeline:
+
+1. Install dependencies.
+2. Dependency integrity.
+3. Type checking.
+4. Lint.
+5. Unit tests.
+6. Integration tests.
+7. Cross-module reconciliation tests.
+8. Build.
+9. Bundle analysis.
+10. Migration validation.
+11. Security checks.
+
+## 12.1 Migration Sequence
+
+Label migration yang dilaporkan menggunakan rentang:
+
+`0001..0017`
+
+Pastikan:
+- Seluruh file migration benar-benar ada.
+- Penamaan konsisten.
+- Urutan migration benar.
+- Tidak ada nomor yang hilang tanpa penjelasan.
+- Tidak ada migration duplikat.
+- Migration dapat dijalankan dari database kosong.
+- Schema akhir sesuai source code.
+- Seed tidak merusak migration.
+- CI tidak hanya memeriksa nama file.
+
+Jika migration baru ditambahkan, gunakan aturan penomoran yang konsisten dan jangan mengubah histori migration yang sudah diterapkan pada environment bersama tanpa strategi yang aman.
+
+## 12.2 CI Quality Gates
+
+PR harus gagal jika:
+- Type checking gagal.
+- Build gagal.
+- Integration test kritis gagal.
+- Tenant isolation test gagal.
+- Migration validation gagal.
+- Financial reconciliation gagal.
+
+Tambahkan artifact build dan test report jika memungkinkan.
+
+Jangan menonaktifkan test hanya untuk membuat CI berstatus hijau.
+
+---
+
+# 13. PHASE 10 — SECURITY AND DATA GOVERNANCE
+
+Pastikan:
+
+- Server-only secrets.
+- RLS enforcement.
+- Company isolation.
+- Role-based authorization.
+- Department-level permissions.
+- Audit trail.
+- Secure export access.
+- File validation.
+- Input sanitization.
+- SQL injection prevention.
+- XSS protection.
+- CSRF protection jika relevan.
+- Rate limiting.
+- Sensitive data masking.
+
+Periksa apakah export endpoint dapat diakses oleh user yang tidak memiliki hak atas data.
+
+Jangan menggunakan service role untuk menggantikan authorization normal tanpa kontrol tambahan.
+
+---
+
+# 14. PHASE 11 — AUTOMATED TESTING
+
+Buat dan jalankan test berikut.
+
+## 14.1 Integration Tests
+
+File utama:
+`tests/integration/cross-module-reconciliation.test.ts`
+
+Perlu mencakup:
+
+1. Organization data tersedia di analytics.
+2. COA mapping konsisten.
+3. Budget aggregation benar.
+4. Actual aggregation benar.
+5. Commitment aggregation benar.
+6. Dashboard sama dengan reports.
+7. Forecast menggunakan actual historical yang benar.
+8. Scenario tidak mengubah data sumber.
+9. What-If menggunakan baseline yang konsisten.
+10. CSV sama dengan analytics output.
+11. XLSX sama dengan analytics output.
+12. PDF sama dengan analytics output.
+
+## 14.2 Edge Cases
+
+Uji:
+- Zero budget.
+- Negative transactions.
+- Empty dataset.
+- Duplicate records.
+- Cancelled PO.
+- Closed contracts.
+- Reversed transactions.
+- Multi-currency.
+- Different fiscal periods.
+- Unauthorized company access.
+- Stale cache.
+- Failed synchronization.
+- Redis unavailable.
+- Redis invalid URL.
+- Lazy chunk loading failure.
+
+## 14.3 Performance Tests
+
+Bandingkan:
+- Initial bundle.
+- Total bundle.
+- First route load.
+- Subsequent route navigation.
+- Dashboard query.
+- Analytics calculation.
+- Export generation.
+
+## 14.4 Runtime Tests
+
+Uji:
+- Redis configured.
+- Redis missing.
+- Redis invalid.
+- Redis unavailable.
+- In-memory fallback.
+- Health readiness response.
+- Application restart.
+- Multi-instance limitations.
+
+Setiap test harus memiliki:
+- Test ID.
+- Scenario.
+- Input.
+- Expected result.
+- Actual result.
+- Status.
+- Evidence.
+
+---
+
+# 15. PHASE 12 — OBSERVABILITY AND OPERATIONAL MONITORING
+
+Tambahkan monitoring untuk:
+
+- Analytics execution time.
+- Data synchronization latency.
+- Reconciliation failures.
+- Cache hit/miss.
+- Cache invalidation.
+- Export duration.
+- Import failures.
+- Redis availability.
+- Rate limit activity.
+- Lazy chunk load failures.
+- Application errors.
+- Database errors.
+
+Gunakan structured logging.
+
+Setiap event penting sebaiknya memiliki correlation ID atau request ID.
+
+Jangan mencatat:
+- Password.
+- Access token.
+- Secret.
+- Full payment credentials.
+- Informasi sensitif yang tidak diperlukan.
+
+---
+
+# 16. PHASE 13 — REQUIRED DELIVERABLES
+
+Hasil pekerjaan harus menghasilkan:
+
+1. Repository Audit Report.
+2. Architecture and Dependency Map.
+3. Operational Data Integration Report.
+4. Shared Analytics Service Specification.
+5. Cross-Module Integration Matrix.
+6. Financial Calculation Validation Report.
+7. Data Freshness and Cache Strategy.
+8. Reconciliation Report.
+9. Code Splitting Report.
+10. Bundle Size Comparison.
+11. Error Resilience Report.
+12. Runtime Configuration Report.
+13. Rate Limiter Report.
+14. Health Readiness Report.
+15. CI/CD Validation Report.
+16. Migration Validation Report.
+17. Security Assessment.
+18. Automated Test Report.
+19. Performance Test Report.
+20. Observability Plan.
+21. Changed Files Inventory.
+22. Technical Debt Register.
+23. Final Implementation Summary.
+
+---
+
+# 17. IMPLEMENTATION REPORT FORMAT
+
+Untuk setiap perubahan kode, tampilkan:
+
+| Field | Isi |
+|---|---|
+| Change ID | ID perubahan |
+| File | Lokasi file |
+| Existing issue | Masalah awal |
+| Change | Perubahan |
+| Reason | Alasan teknis |
+| Risk | Risiko |
+| Test | Pengujian |
+| Result | PASS/FAIL |
+| Evidence | Bukti hasil |
+
+Berikan ringkasan:
+
+- File baru.
+- File yang diubah.
+- File yang dihapus.
+- Dependency baru.
+- Migration baru.
+- Environment variable baru.
+- API yang berubah.
+- Breaking changes.
+- Backward compatibility.
+- Deployment impact.
+
+Jangan menyatakan berhasil jika belum menjalankan verifikasi yang relevan.
+
+---
+
+# 18. EXECUTION ORDER
+
+Kerjakan secara berurutan:
+
+1. Repository discovery.
+2. Baseline measurement.
+3. Operational data contract audit.
+4. Analytics service audit.
+5. Cross-module integration.
+6. Financial reconciliation.
+7. Cache and freshness.
+8. Code splitting.
+9. Error resilience.
+10. Runtime configuration.
+11. Rate limiter.
+12. Health readiness.
+13. CI and migration.
+14. Security review.
+15. Automated testing.
+16. Performance verification.
+17. Documentation.
+18. Final review.
+
+Setelah setiap fase:
+- Jalankan test yang relevan.
+- Perbaiki error.
+- Dokumentasikan hasil.
+- Pastikan tidak ada regresi sebelum melanjutkan.
+
+---
+
+# 19. ACCEPTANCE CRITERIA
+
+Pekerjaan dianggap berhasil jika:
+
+### Cross-Module
+- Semua modul memakai shared analytics logic.
+- Dashboard dan reports memiliki angka yang konsisten.
+- Forecast dan scenario menggunakan baseline yang benar.
+- What-If tidak mengubah data sumber.
+- CSV, XLSX, dan PDF sesuai hasil kalkulasi.
+
+### Financial Integrity
+- Budget, actual, dan commitment terpisah.
+- Tidak ada double counting.
+- Currency dan period konsisten.
+- Reconciliation lulus.
+- Edge cases ditangani.
+
+### Performance
+- Route-level lazy loading bekerja.
+- Manual chunks tervalidasi.
+- Initial bundle terukur.
+- Tidak ada broken route akibat code splitting.
+- Performa tidak mengalami regresi kritis.
+
+### Error Resilience
+- Root ErrorBoundary bekerja.
+- Viewport ErrorBoundary bekerja.
+- Lazy import failure ditangani.
+- Error memiliki recovery behavior.
+
+### Runtime
+- Environment validation bekerja.
+- Redis configuration tervalidasi.
+- In-memory fallback bekerja.
+- Health readiness akurat.
+- Tidak ada secret yang bocor.
+
+### CI/CD
+- Migration 0001..0017 tervalidasi terhadap file aktual.
+- Type checking lulus.
+- Lint lulus.
+- Test kritis lulus.
+- Build lulus.
+
+---
+
+# 20. FINAL SELF-REVIEW
+
+Sebelum menyelesaikan pekerjaan, jawab:
+
+1. Apakah semua modul menggunakan sumber data yang sama?
+2. Apakah terdapat formula duplikat?
+3. Apakah dashboard dan export memiliki angka identik?
+4. Apakah commitment dihitung dengan benar?
+5. Apakah forecast dan scenario tidak mengubah actual?
+6. Apakah cache dapat menyebabkan stale financial data?
+7. Apakah initial bundle benar-benar berkurang?
+8. Apakah seluruh lazy routes dapat dibuka?
+9. Apakah ErrorBoundary memiliki recovery?
+10. Apakah rate limiter memiliki fallback yang aman?
+11. Apakah health readiness akurat?
+12. Apakah migration CI sesuai repository?
+13. Apakah seluruh perubahan telah diuji?
+14. Apakah masih terdapat risiko keamanan atau integritas keuangan?
+
+Jika ditemukan masalah, lakukan perbaikan dan ulangi pengujian.
+
+---
+
+# 21. FINAL INSTRUCTION
+
+Mulai audit dan implementasi FINOVA Cross-Module Integration, Analytics Synchronization, Performance Optimization, dan Runtime Reliability.
+
+Gunakan repository aktual sebagai sumber kebenaran.
+
+Prioritaskan:
+1. Integritas keuangan.
+2. Konsistensi data lintas modul.
+3. Keamanan multi-company.
+4. Reliability.
+5. Performance.
+6. Maintainability.
+
+Jangan menghapus fitur yang sudah berfungsi hanya untuk menyederhanakan implementasi.
+
+Jangan melakukan migrasi framework tanpa persetujuan eksplisit.
+
+Jangan membuat hasil test fiktif.
+
+Jika implementasi sudah tersedia dan benar, pertahankan serta berikan bukti verifikasi.
+
+Jika implementasi belum tersedia, bangun dengan pola yang konsisten dengan arsitektur aktual.
+
+Akhiri dengan laporan:
+- Completed.
+- Partially completed.
+- Not completed.
+- Tests passed.
+- Tests failed.
+- Known limitations.
+- Remaining risks.
+- Deployment instructions.
+
+Berikan keputusan akhir:
+
+**IMPLEMENTATION VERIFIED**, **CONDITIONALLY VERIFIED**, atau **NOT VERIFIED**.
+
+Keputusan harus berdasarkan hasil pemeriksaan dan pengujian aktual.
